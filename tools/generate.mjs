@@ -57,6 +57,10 @@ const humans = wpcost.blocks
     // The tree orders a column by battle rating, which wpcost carries as economicRank.
     br: param(block, 'economicRankHistorical') ?? param(block, 'economicRank') ?? 0,
     squadType: squadTypeOf(block.name),
+    // Gift/trophy/gold units belong to the premium column, not the research chain.
+    premium: Boolean(param(block, 'gift') || param(block, 'purchaseTrophyGift')
+      || param(block, 'purchaseTrophyGiftOnce') || param(block, 'costGold')
+      || param(block, 'showOnlyWhenAvailableForPurchase')),
   }))
   .filter((unit) => unit.country === 'country_usa' || unit.country === 'country_ussr');
 
@@ -69,11 +73,26 @@ for (const country of ['country_usa', 'country_ussr']) {
   for (const role of ['assault', 'sniper', 'gunner', 'support']) {
     const column = list.filter((unit) => unit.squadType === role).sort((a, b) => a.br - b.br || a.id.localeCompare(b.id));
     if (!column.length) continue;
-    lines.push('    range {');
-    for (const unit of column) {
-      lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = ""', '      }');
+    // Researchable units form one connected line: each one requires the unit above it.
+    const chain = column.filter((unit) => !unit.premium);
+    if (chain.length) {
+      lines.push('    range {');
+      let previous = '';
+      for (const unit of chain) {
+        lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = "' + previous + '"', '      }');
+        previous = unit.id;
+      }
+      lines.push('    }');
     }
-    lines.push('    }');
+    // Premium units go to their own range, which is what pushes them into the right-hand column.
+    const premium = column.filter((unit) => unit.premium);
+    if (premium.length) {
+      lines.push('    range {');
+      for (const unit of premium) {
+        lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = ""', '      }');
+      }
+      lines.push('    }');
+    }
   }
   lines.push('  }', '}');
 }
