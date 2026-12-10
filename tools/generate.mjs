@@ -76,13 +76,11 @@ for (const country of ['country_usa', 'country_ussr']) {
       .sort((a, b) => a.br - b.br || a.id.localeCompare(b.id));
     if (!chain.length) continue;
     lines.push('    range {');
-    // Two units of the same era collide in one row and the tree stops linking the line there.
-    // Spread the column so every step is one era apart, ending at the last unit's own era.
-    const lastRank = Math.max(...chain.map((unit) => unit.rank));
-    chain.forEach((unit, index) => {
-      const rank = Math.max(1, lastRank - (chain.length - 1 - index));
-      lines.push('      ' + unit.id + ' {', '        rank:i = ' + rank, '        reqAir:t = ""', '      }');
-    });
+    // Keep each unit's own era: the stock trees place several units of one era in the same row
+    // and the client draws the line between them, so no weight may be rewritten here.
+    for (const unit of chain) {
+      lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = ""', '      }');
+    }
     lines.push('    }');
   }
   // Premium area: two columns, each card keeps its own era.

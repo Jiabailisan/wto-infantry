@@ -4,7 +4,7 @@
   firearms {
     range {
       us_m1_carbine {
-        rank:i = 3
+        rank:i = 4
         reqAir:t = ""
       }
       us_m1_garand {
@@ -50,15 +50,15 @@
     }
     range {
       us_m3a1_smg {
-        rank:i = 2
+        rank:i = 4
         reqAir:t = ""
       }
       us_m1a1_thompson {
-        rank:i = 3
+        rank:i = 4
         reqAir:t = ""
       }
       us_m1921_28_thompson {
-        rank:i = 4
+        rank:i = 5
         reqAir:t = ""
       }
       us_xm177e1 {
@@ -116,15 +116,15 @@
   firearms {
     range {
       ussr_sks {
-        rank:i = 2
+        rank:i = 4
         reqAir:t = ""
       }
       ussr_svt_40 {
-        rank:i = 3
+        rank:i = 4
         reqAir:t = ""
       }
       ussr_as_44 {
-        rank:i = 4
+        rank:i = 5
         reqAir:t = ""
       }
       ussr_ak_47 {
@@ -156,7 +156,7 @@
     }
     range {
       ussr_rd_44 {
-        rank:i = 5
+        rank:i = 4
         reqAir:t = ""
       }
       ussr_rpk {
@@ -166,7 +166,7 @@
     }
     range {
       ussr_pps_43 {
-        rank:i = 3
+        rank:i = 4
         reqAir:t = ""
       }
       ussr_ppd_40 {
