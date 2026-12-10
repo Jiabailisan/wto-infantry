@@ -76,10 +76,12 @@ for (const country of ['country_usa', 'country_ussr']) {
       .sort((a, b) => a.br - b.br || a.id.localeCompare(b.id));
     if (!chain.length) continue;
     lines.push('    range {');
-    // Keep each unit's own era: the stock trees place several units of one era in the same row
-    // and the client draws the line between them, so no weight may be rewritten here.
+    // Keep each unit's own era. The connecting line is drawn from the explicit reqAir pair in
+    // shop.blk (shop.nut builds treeData.lines from it), so every unit names its predecessor.
+    let previous = '';
     for (const unit of chain) {
-      lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = ""', '      }');
+      lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = "' + previous + '"', '      }');
+      previous = unit.id;
     }
     lines.push('    }');
   }
