@@ -99,20 +99,6 @@ for (const country of ['country_usa', 'country_ussr']) {
   lines.push('  }', '}');
 }
 
-// Gift units carry 'gift' but no gold price, so the client still renders them as research cards.
-// Stock premium vehicles (KV-1E, Stuart USMC) all have costGold; give the gift infantry one too.
-const premium = humans.filter((unit) => unit.premium);
-const costLines = ['// Gold price for the gift infantry, so they land in the premium column.'];
-for (const unit of premium) {
-  // Plain assignment adds the parameter when the block has none (human units never had a price).
-  costLines.push('"@override:' + unit.id + '" {');
-  costLines.push('  costGold:i = 1000');
-  costLines.push('}');
-}
-const costTarget = join(out, 'client/packs/char.vromfs.bin/config/wpcost.blk.patch.blk');
-mkdirSync(dirname(costTarget), { recursive: true });
-writeFileSync(costTarget, costLines.join('\n') + '\n');
-
 const shopText = lines.join('\n') + '\n';
 // Guard: an unbalanced patch makes the launcher abort the whole build.
 const opened = (shopText.match(/\{/g) ?? []).length;
