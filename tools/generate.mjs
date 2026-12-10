@@ -94,7 +94,7 @@ for (const country of ['country_usa', 'country_ussr']) {
     }
     lines.push('    }');
   }
-
+  lines.push('  }', '}');
 }
 
 // Gift units carry 'gift' but no gold price, so the client still renders them as research cards.
@@ -111,7 +111,13 @@ const costTarget = join(out, 'client/packs/char.vromfs.bin/config/wpcost.blk.pat
 mkdirSync(dirname(costTarget), { recursive: true });
 writeFileSync(costTarget, costLines.join('\n') + '\n');
 
+const shopText = lines.join('\n') + '\n';
+// Guard: an unbalanced patch makes the launcher abort the whole build.
+const opened = (shopText.match(/\{/g) ?? []).length;
+const closed = (shopText.match(/\}/g) ?? []).length;
+if (opened !== closed) throw new Error('shop patch braces are unbalanced: ' + opened + ' vs ' + closed);
+
 const target = join(out, 'client/packs/char.vromfs.bin/config/shop.blk.patch.blk');
 mkdirSync(dirname(target), { recursive: true });
-writeFileSync(target, lines.join('\n') + '\n');
+writeFileSync(target, shopText);
 console.log(JSON.stringify({ units: humans.length, usa: humans.filter((u) => u.country === 'country_usa').length, ussr: humans.filter((u) => u.country === 'country_ussr').length }, null, 2));

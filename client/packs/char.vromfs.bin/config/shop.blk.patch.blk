@@ -114,6 +114,8 @@
         reqAir:t = ""
       }
     }
+  }
+}
 "@override:country_ussr" {
   firearms {
     range {
@@ -232,3 +234,5 @@
         reqAir:t = ""
       }
     }
+  }
+}
