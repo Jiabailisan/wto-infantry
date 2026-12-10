@@ -70,32 +70,28 @@ for (const country of ['country_usa', 'country_ussr']) {
   if (!list.length) continue;
   lines.push('"@override:' + country + '" {', '  firearms {');
   // One column per squad role, lowest battle rating at the top, like the stock trees.
-  // Research columns: consecutive ranks so every reqAir link is drawn (the tree only draws an
-  // arrow between different era rows).
+  // Research columns keep each unit's own era; reqAir chains them so the tree draws the links.
   for (const role of ['assault', 'sniper', 'gunner', 'support']) {
     const chain = list.filter((unit) => unit.squadType === role && !unit.premium)
       .sort((a, b) => a.br - b.br || a.id.localeCompare(b.id));
     if (!chain.length) continue;
     lines.push('    range {');
     let previous = '';
-    let step = 0;
     for (const unit of chain) {
-      const rank = Math.min(10, unit.rank + step);
-      lines.push('      ' + unit.id + ' {', '        rank:i = ' + rank, '        reqAir:t = "' + previous + '"', '      }');
+      lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = "' + previous + '"', '      }');
       previous = unit.id;
-      step = 1;
     }
     lines.push('    }');
   }
-  // Premium area: exactly two columns, packed from rank 1 so the cards form a compact block.
+  // Premium area: two columns, each card keeps its own era.
   const premium = list.filter((unit) => unit.premium).sort((a, b) => a.br - b.br || a.id.localeCompare(b.id));
   const half = Math.ceil(premium.length / 2);
   for (const chunk of [premium.slice(0, half), premium.slice(half)]) {
     if (!chunk.length) continue;
     lines.push('    range {');
-    chunk.forEach((unit, index) => {
-      lines.push('      ' + unit.id + ' {', '        rank:i = ' + (index + 1), '        reqAir:t = ""', '      }');
-    });
+    for (const unit of chunk) {
+      lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = ""', '      }');
+    }
     lines.push('    }');
   }
   lines.push('  }', '}');
