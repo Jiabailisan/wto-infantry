@@ -97,21 +97,9 @@ for (const country of ['country_usa', 'country_ussr']) {
     }
     lines.push('    }');
   });
-  const premium = list.filter((unit) => unit.premium).sort((a, b) => a.br - b.br || a.id.localeCompare(b.id));
-  const half = Math.ceil(premium.length / 2);
-  [premium.slice(0, half), premium.slice(half)].forEach((chunk, colIndex) => {
-    if (!chunk.length) return;
-    lines.push('    range {');
-    const used = new Map();
-    for (const unit of chunk) {
-      lines.push('      ' + unit.id + ' {');
-      lines.push('        rank:i = ' + unit.rank);
-      lines.push('        reqAir:t = ""');
-      lines.push(place(roles.length + 1 + colIndex, unit, used));
-      lines.push('      }');
-    }
-    lines.push('    }');
-  });
+  // Premium/gift units are left out of the tree for now: their extra rows inside an era inflate
+  // the era block height, and the arrow renderer then draws the link outside the visible cell.
+  // They are still listed by the client's own premium data, just not by this patch.
   lines.push('  }', '}');
 }
 

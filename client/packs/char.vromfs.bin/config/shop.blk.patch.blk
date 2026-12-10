@@ -80,60 +80,6 @@
         rankPosXY:p2 = 4, 2
       }
     }
-    range {
-      colt_9_mm_smg {
-        rank:i = 6
-        reqAir:t = ""
-        rankPosXY:p2 = 5, 1
-      }
-      m249_para {
-        rank:i = 6
-        reqAir:t = ""
-        rankPosXY:p2 = 5, 2
-      }
-      m24 {
-        rank:i = 6
-        reqAir:t = ""
-        rankPosXY:p2 = 5, 3
-      }
-      m4a1 {
-        rank:i = 6
-        reqAir:t = ""
-        rankPosXY:p2 = 5, 4
-      }
-      fn_scar {
-        rank:i = 7
-        reqAir:t = ""
-        rankPosXY:p2 = 5, 1
-      }
-    }
-    range {
-      m16a4 {
-        rank:i = 7
-        reqAir:t = ""
-        rankPosXY:p2 = 6, 1
-      }
-      mac_11 {
-        rank:i = 7
-        reqAir:t = ""
-        rankPosXY:p2 = 6, 2
-      }
-      m110a1_sdmr {
-        rank:i = 7
-        reqAir:t = ""
-        rankPosXY:p2 = 6, 3
-      }
-      us_m240b {
-        rank:i = 7
-        reqAir:t = ""
-        rankPosXY:p2 = 6, 4
-      }
-      sig_xm5 {
-        rank:i = 8
-        reqAir:t = ""
-        rankPosXY:p2 = 6, 1
-      }
-    }
   }
 }
 "@override:country_ussr" {
@@ -214,65 +160,6 @@
         rank:i = 5
         reqAir:t = "ussr_ppd_40"
         rankPosXY:p2 = 4, 1
-      }
-    }
-    range {
-      aksu_74 {
-        rank:i = 6
-        reqAir:t = ""
-        rankPosXY:p2 = 5, 1
-      }
-      pp_19_bizon {
-        rank:i = 6
-        reqAir:t = ""
-        rankPosXY:p2 = 5, 2
-      }
-      sv_98 {
-        rank:i = 6
-        reqAir:t = ""
-        rankPosXY:p2 = 5, 3
-      }
-      ak_74m {
-        rank:i = 7
-        reqAir:t = ""
-        rankPosXY:p2 = 5, 1
-      }
-      asm_val {
-        rank:i = 7
-        reqAir:t = ""
-        rankPosXY:p2 = 5, 2
-      }
-      rpk_74m {
-        rank:i = 7
-        reqAir:t = ""
-        rankPosXY:p2 = 5, 3
-      }
-    }
-    range {
-      ak_15 {
-        rank:i = 7
-        reqAir:t = ""
-        rankPosXY:p2 = 6, 1
-      }
-      svd_m {
-        rank:i = 7
-        reqAir:t = ""
-        rankPosXY:p2 = 6, 2
-      }
-      ak_12 {
-        rank:i = 8
-        reqAir:t = ""
-        rankPosXY:p2 = 6, 1
-      }
-      ussr_pkp_pecheneg {
-        rank:i = 8
-        reqAir:t = ""
-        rankPosXY:p2 = 6, 2
-      }
-      kord_6p67 {
-        rank:i = 8
-        reqAir:t = ""
-        rankPosXY:p2 = 6, 3
       }
     }
   }
