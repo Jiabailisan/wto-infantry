@@ -70,33 +70,31 @@ for (const country of ['country_usa', 'country_ussr']) {
   if (!list.length) continue;
   lines.push('"@override:' + country + '" {', '  firearms {');
   // One column per squad role, lowest battle rating at the top, like the stock trees.
+  // All researchable columns first, premium columns last: the client splits the tree at the
+  // first premium column (shoptree.nut counts isUnitSpecial/isUnitGift), so interleaving them
+  // would push research lines into the premium area.
   for (const role of ['assault', 'sniper', 'gunner', 'support']) {
-    const column = list.filter((unit) => unit.squadType === role).sort((a, b) => a.br - b.br || a.id.localeCompare(b.id));
-    if (!column.length) continue;
-    // Researchable units form one connected line: each one requires the unit above it.
-    const chain = column.filter((unit) => !unit.premium);
-    if (chain.length) {
-      lines.push('    range {');
-      let previous = '';
-      for (const unit of chain) {
-        lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = "' + previous + '"', '      }');
-        previous = unit.id;
-      }
-      lines.push('    }');
+    const chain = list.filter((unit) => unit.squadType === role && !unit.premium)
+      .sort((a, b) => a.br - b.br || a.id.localeCompare(b.id));
+    if (!chain.length) continue;
+    lines.push('    range {');
+    let previous = '';
+    for (const unit of chain) {
+      lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = "' + previous + '"', '      }');
+      previous = unit.id;
     }
-    // Premium units go to their own range, which is what pushes them into the right-hand column.
-    const premium = column.filter((unit) => unit.premium);
-    if (premium.length) {
-      lines.push('    range {');
-      for (const unit of premium) {
-        // The flag stock premium units carry: the tree hides them and the right-hand premium
-        // column lists them instead.
-        lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = ""', '      }');
-      }
-      lines.push('    }');
-    }
+    lines.push('    }');
   }
-  lines.push('  }', '}');
+  for (const role of ['assault', 'sniper', 'gunner', 'support']) {
+    const premium = list.filter((unit) => unit.squadType === role && unit.premium);
+    if (!premium.length) continue;
+    lines.push('    range {');
+    for (const unit of premium) {
+      lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = ""', '      }');
+    }
+    lines.push('    }');
+  }
+
 }
 
 // Gift units carry 'gift' but no gold price, so the client still renders them as research cards.

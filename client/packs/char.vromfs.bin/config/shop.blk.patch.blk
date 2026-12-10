@@ -25,20 +25,6 @@
       }
     }
     range {
-      m4a1 {
-        rank:i = 6
-        reqAir:t = ""
-      }
-      fn_scar {
-        rank:i = 7
-        reqAir:t = ""
-      }
-      m16a4 {
-        rank:i = 7
-        reqAir:t = ""
-      }
-    }
-    range {
       us_m1903a4_springfield {
         rank:i = 4
         reqAir:t = ""
@@ -53,16 +39,6 @@
       }
     }
     range {
-      m24 {
-        rank:i = 6
-        reqAir:t = ""
-      }
-      m110a1_sdmr {
-        rank:i = 7
-        reqAir:t = ""
-      }
-    }
-    range {
       us_m1918a2_browning_lmg {
         rank:i = 4
         reqAir:t = ""
@@ -70,16 +46,6 @@
       us_m1919a6_browning_mg {
         rank:i = 5
         reqAir:t = "us_m1918a2_browning_lmg"
-      }
-    }
-    range {
-      m249_para {
-        rank:i = 6
-        reqAir:t = ""
-      }
-      us_m240b {
-        rank:i = 7
-        reqAir:t = ""
       }
     }
     range {
@@ -101,12 +67,46 @@
       }
     }
     range {
-      colt_9_mm_smg {
+      m16a4 {
+        rank:i = 7
+        reqAir:t = ""
+      }
+      fn_scar {
+        rank:i = 7
+        reqAir:t = ""
+      }
+      m4a1 {
         rank:i = 6
         reqAir:t = ""
       }
+    }
+    range {
+      m110a1_sdmr {
+        rank:i = 7
+        reqAir:t = ""
+      }
+      m24 {
+        rank:i = 6
+        reqAir:t = ""
+      }
+    }
+    range {
+      m249_para {
+        rank:i = 6
+        reqAir:t = ""
+      }
+      us_m240b {
+        rank:i = 7
+        reqAir:t = ""
+      }
+    }
+    range {
       mac_11 {
         rank:i = 7
+        reqAir:t = ""
+      }
+      colt_9_mm_smg {
+        rank:i = 6
         reqAir:t = ""
       }
       sig_xm5 {
@@ -114,8 +114,6 @@
         reqAir:t = ""
       }
     }
-  }
-}
 "@override:country_ussr" {
   firearms {
     range {
@@ -145,24 +143,6 @@
       }
     }
     range {
-      ak_74m {
-        rank:i = 7
-        reqAir:t = ""
-      }
-      ak_15 {
-        rank:i = 7
-        reqAir:t = ""
-      }
-      ak_12 {
-        rank:i = 8
-        reqAir:t = ""
-      }
-      kord_6p67 {
-        rank:i = 8
-        reqAir:t = ""
-      }
-    }
-    range {
       ussr_mosin_m91 {
         rank:i = 4
         reqAir:t = ""
@@ -177,16 +157,6 @@
       }
     }
     range {
-      sv_98 {
-        rank:i = 6
-        reqAir:t = ""
-      }
-      svd_m {
-        rank:i = 7
-        reqAir:t = ""
-      }
-    }
-    range {
       ussr_rd_44 {
         rank:i = 4
         reqAir:t = ""
@@ -194,16 +164,6 @@
       ussr_rpk {
         rank:i = 6
         reqAir:t = "ussr_rd_44"
-      }
-    }
-    range {
-      rpk_74m {
-        rank:i = 7
-        reqAir:t = ""
-      }
-      ussr_pkp_pecheneg {
-        rank:i = 8
-        reqAir:t = ""
       }
     }
     range {
@@ -221,6 +181,48 @@
       }
     }
     range {
+      ak_12 {
+        rank:i = 8
+        reqAir:t = ""
+      }
+      ak_74m {
+        rank:i = 7
+        reqAir:t = ""
+      }
+      kord_6p67 {
+        rank:i = 8
+        reqAir:t = ""
+      }
+      ak_15 {
+        rank:i = 7
+        reqAir:t = ""
+      }
+    }
+    range {
+      svd_m {
+        rank:i = 7
+        reqAir:t = ""
+      }
+      sv_98 {
+        rank:i = 6
+        reqAir:t = ""
+      }
+    }
+    range {
+      rpk_74m {
+        rank:i = 7
+        reqAir:t = ""
+      }
+      ussr_pkp_pecheneg {
+        rank:i = 8
+        reqAir:t = ""
+      }
+    }
+    range {
+      asm_val {
+        rank:i = 7
+        reqAir:t = ""
+      }
       aksu_74 {
         rank:i = 6
         reqAir:t = ""
@@ -229,10 +231,4 @@
         rank:i = 6
         reqAir:t = ""
       }
-      asm_val {
-        rank:i = 7
-        reqAir:t = ""
-      }
     }
-  }
-}
