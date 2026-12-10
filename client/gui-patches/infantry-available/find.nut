@@ -1,1 +1,0 @@
-    isAvailable = @() hasFeature("HumanEventAccess")
