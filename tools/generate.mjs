@@ -89,7 +89,9 @@ for (const country of ['country_usa', 'country_ussr']) {
     if (premium.length) {
       lines.push('    range {');
       for (const unit of premium) {
-        lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = ""', '      }');
+        // The flag stock premium units carry: the tree hides them and the right-hand premium
+        // column lists them instead.
+        lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = ""', '        showOnlyWhenAvailableForPurchase:b = true', '      }');
       }
       lines.push('    }');
     }

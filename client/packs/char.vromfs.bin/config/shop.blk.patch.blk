@@ -28,14 +28,17 @@
       m4a1 {
         rank:i = 6
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
       fn_scar {
         rank:i = 7
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
       m16a4 {
         rank:i = 7
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
     }
     range {
@@ -56,10 +59,12 @@
       m24 {
         rank:i = 6
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
       m110a1_sdmr {
         rank:i = 7
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
     }
     range {
@@ -76,10 +81,12 @@
       m249_para {
         rank:i = 6
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
       us_m240b {
         rank:i = 7
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
     }
     range {
@@ -104,14 +111,17 @@
       colt_9_mm_smg {
         rank:i = 6
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
       mac_11 {
         rank:i = 7
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
       sig_xm5 {
         rank:i = 8
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
     }
   }
@@ -148,18 +158,22 @@
       ak_74m {
         rank:i = 7
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
       ak_15 {
         rank:i = 7
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
       ak_12 {
         rank:i = 8
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
       kord_6p67 {
         rank:i = 8
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
     }
     range {
@@ -180,10 +194,12 @@
       sv_98 {
         rank:i = 6
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
       svd_m {
         rank:i = 7
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
     }
     range {
@@ -200,10 +216,12 @@
       rpk_74m {
         rank:i = 7
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
       ussr_pkp_pecheneg {
         rank:i = 8
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
     }
     range {
@@ -224,14 +242,17 @@
       aksu_74 {
         rank:i = 6
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
       pp_19_bizon {
         rank:i = 6
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
       asm_val {
         rank:i = 7
         reqAir:t = ""
+        showOnlyWhenAvailableForPurchase:b = true
       }
     }
   }
