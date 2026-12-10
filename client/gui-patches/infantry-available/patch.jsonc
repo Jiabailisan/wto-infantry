@@ -1,0 +1,17 @@
+{
+  "id": "jiabailisan.infantry/available",
+  "title": "Unlock the HUMAN unit type so the infantry branch can render",
+  "features": [],
+  "variants": [
+    {
+      "written_for": "2.61.0.66",
+      "file": "scripts/unit/baseunittypes.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
+    }
+  ]
+}
