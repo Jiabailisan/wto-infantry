@@ -104,8 +104,9 @@ for (const country of ['country_usa', 'country_ussr']) {
 const premium = humans.filter((unit) => unit.premium);
 const costLines = ['// Gold price for the gift infantry, so they land in the premium column.'];
 for (const unit of premium) {
+  // Plain assignment adds the parameter when the block has none (human units never had a price).
   costLines.push('"@override:' + unit.id + '" {');
-  costLines.push('  "@override:costGold":i = 1000');
+  costLines.push('  costGold:i = 1000');
   costLines.push('}');
 }
 const costTarget = join(out, 'client/packs/char.vromfs.bin/config/wpcost.blk.patch.blk');

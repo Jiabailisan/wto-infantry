@@ -1,64 +1,64 @@
 // Gold price for the gift infantry, so they land in the premium column.
 "@override:asm_val" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:aksu_74" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:ak_12" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:pp_19_bizon" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:rpk_74m" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:ussr_pkp_pecheneg" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:ak_74m" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:kord_6p67" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:svd_m" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:sv_98" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:m249_para" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:us_m240b" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:m16a4" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:fn_scar" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:m4a1" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:mac_11" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:colt_9_mm_smg" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:m110a1_sdmr" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:m24" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:sig_xm5" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
 "@override:ak_15" {
-  "@override:costGold":i = 1000
+  costGold:i = 1000
 }
