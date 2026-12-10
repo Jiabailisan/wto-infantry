@@ -85,11 +85,13 @@ for (const country of ['country_usa', 'country_ussr']) {
     }
     lines.push('    }');
   }
-  for (const role of ['assault', 'sniper', 'gunner', 'support']) {
-    const premium = list.filter((unit) => unit.squadType === role && unit.premium);
-    if (!premium.length) continue;
+  // The premium area is exactly two columns wide: split the gift units into two ranges.
+  const premium = list.filter((unit) => unit.premium).sort((a, b) => a.br - b.br || a.id.localeCompare(b.id));
+  const half = Math.ceil(premium.length / 2);
+  for (const chunk of [premium.slice(0, half), premium.slice(half)]) {
+    if (!chunk.length) continue;
     lines.push('    range {');
-    for (const unit of premium) {
+    for (const unit of chunk) {
       lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = ""', '      }');
     }
     lines.push('    }');

@@ -67,46 +67,42 @@
       }
     }
     range {
-      m16a4 {
-        rank:i = 7
-        reqAir:t = ""
-      }
-      fn_scar {
-        rank:i = 7
-        reqAir:t = ""
-      }
-      m4a1 {
+      colt_9_mm_smg {
         rank:i = 6
         reqAir:t = ""
       }
-    }
-    range {
-      m110a1_sdmr {
-        rank:i = 7
+      m249_para {
+        rank:i = 6
         reqAir:t = ""
       }
       m24 {
         rank:i = 6
         reqAir:t = ""
       }
-    }
-    range {
-      m249_para {
+      m4a1 {
         rank:i = 6
         reqAir:t = ""
       }
-      us_m240b {
+      fn_scar {
         rank:i = 7
         reqAir:t = ""
       }
     }
     range {
+      m16a4 {
+        rank:i = 7
+        reqAir:t = ""
+      }
       mac_11 {
         rank:i = 7
         reqAir:t = ""
       }
-      colt_9_mm_smg {
-        rank:i = 6
+      m110a1_sdmr {
+        rank:i = 7
+        reqAir:t = ""
+      }
+      us_m240b {
+        rank:i = 7
         reqAir:t = ""
       }
       sig_xm5 {
@@ -183,54 +179,50 @@
       }
     }
     range {
-      ak_12 {
-        rank:i = 8
-        reqAir:t = ""
-      }
-      ak_74m {
-        rank:i = 7
-        reqAir:t = ""
-      }
-      kord_6p67 {
-        rank:i = 8
-        reqAir:t = ""
-      }
-      ak_15 {
-        rank:i = 7
-        reqAir:t = ""
-      }
-    }
-    range {
-      svd_m {
-        rank:i = 7
-        reqAir:t = ""
-      }
-      sv_98 {
-        rank:i = 6
-        reqAir:t = ""
-      }
-    }
-    range {
-      rpk_74m {
-        rank:i = 7
-        reqAir:t = ""
-      }
-      ussr_pkp_pecheneg {
-        rank:i = 8
-        reqAir:t = ""
-      }
-    }
-    range {
-      asm_val {
-        rank:i = 7
-        reqAir:t = ""
-      }
       aksu_74 {
         rank:i = 6
         reqAir:t = ""
       }
       pp_19_bizon {
         rank:i = 6
+        reqAir:t = ""
+      }
+      sv_98 {
+        rank:i = 6
+        reqAir:t = ""
+      }
+      ak_74m {
+        rank:i = 7
+        reqAir:t = ""
+      }
+      asm_val {
+        rank:i = 7
+        reqAir:t = ""
+      }
+      rpk_74m {
+        rank:i = 7
+        reqAir:t = ""
+      }
+    }
+    range {
+      ak_15 {
+        rank:i = 7
+        reqAir:t = ""
+      }
+      svd_m {
+        rank:i = 7
+        reqAir:t = ""
+      }
+      ak_12 {
+        rank:i = 8
+        reqAir:t = ""
+      }
+      ussr_pkp_pecheneg {
+        rank:i = 8
+        reqAir:t = ""
+      }
+      kord_6p67 {
+        rank:i = 8
         reqAir:t = ""
       }
     }
