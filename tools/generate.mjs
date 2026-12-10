@@ -91,13 +91,26 @@ for (const country of ['country_usa', 'country_ussr']) {
       for (const unit of premium) {
         // The flag stock premium units carry: the tree hides them and the right-hand premium
         // column lists them instead.
-        lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = ""', '        showOnlyWhenAvailableForPurchase:b = true', '      }');
+        lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = ""', '      }');
       }
       lines.push('    }');
     }
   }
   lines.push('  }', '}');
 }
+
+// Gift units carry 'gift' but no gold price, so the client still renders them as research cards.
+// Stock premium vehicles (KV-1E, Stuart USMC) all have costGold; give the gift infantry one too.
+const premium = humans.filter((unit) => unit.premium);
+const costLines = ['// Gold price for the gift infantry, so they land in the premium column.'];
+for (const unit of premium) {
+  costLines.push('"@override:' + unit.id + '" {');
+  costLines.push('  "@override:costGold":i = 1000');
+  costLines.push('}');
+}
+const costTarget = join(out, 'client/packs/char.vromfs.bin/config/wpcost.blk.patch.blk');
+mkdirSync(dirname(costTarget), { recursive: true });
+writeFileSync(costTarget, costLines.join('\n') + '\n');
 
 const target = join(out, 'client/packs/char.vromfs.bin/config/shop.blk.patch.blk');
 mkdirSync(dirname(target), { recursive: true });
