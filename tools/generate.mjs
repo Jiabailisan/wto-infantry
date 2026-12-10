@@ -70,36 +70,44 @@ for (const country of ['country_usa', 'country_ussr']) {
   if (!list.length) continue;
   lines.push('"@override:' + country + '" {', '  firearms {');
   // One column per squad role, lowest battle rating at the top, like the stock trees.
-  // Explicit grid coordinates, the mechanism the stock helicopter branch uses when rows and
-  // columns cannot be derived from the range order. Column 1..4 = role, row = era.
+  // Explicit grid coordinates, the mechanism the stock helicopter branch uses. rankPosXY.x is
+  // the 1-based column, rankPosXY.y is the row offset inside that unit's era block (absolute row
+  // is ranksHeight[rank - 1] + y), so two units of one era stack as y = 1, 2, ...
   const roles = ['assault', 'sniper', 'gunner', 'support'];
+  const place = (column, unit, usedAtRank) => {
+    const key = unit.rank;
+    const row = (usedAtRank.get(key) ?? 0) + 1;
+    usedAtRank.set(key, row);
+    return '        rankPosXY:p2 = ' + column + ', ' + row;
+  };
   roles.forEach((role, roleIndex) => {
     const chain = list.filter((unit) => unit.squadType === role && !unit.premium)
       .sort((a, b) => a.br - b.br || a.id.localeCompare(b.id));
     if (!chain.length) return;
     lines.push('    range {');
+    const used = new Map();
     let previous = '';
     for (const unit of chain) {
       lines.push('      ' + unit.id + ' {');
       lines.push('        rank:i = ' + unit.rank);
       lines.push('        reqAir:t = "' + previous + '"');
-      lines.push('        rankPosXY:p2 = ' + (roleIndex + 1) + ', ' + unit.rank);
+      lines.push(place(roleIndex + 1, unit, used));
       lines.push('      }');
       previous = unit.id;
     }
     lines.push('    }');
   });
-  // Premium columns continue the same grid, two columns wide.
   const premium = list.filter((unit) => unit.premium).sort((a, b) => a.br - b.br || a.id.localeCompare(b.id));
   const half = Math.ceil(premium.length / 2);
   [premium.slice(0, half), premium.slice(half)].forEach((chunk, colIndex) => {
     if (!chunk.length) return;
     lines.push('    range {');
+    const used = new Map();
     for (const unit of chunk) {
       lines.push('      ' + unit.id + ' {');
       lines.push('        rank:i = ' + unit.rank);
       lines.push('        reqAir:t = ""');
-      lines.push('        rankPosXY:p2 = ' + (roles.length + 1 + colIndex) + ', ' + unit.rank);
+      lines.push(place(roles.length + 1 + colIndex, unit, used));
       lines.push('      }');
     }
     lines.push('    }');
