@@ -9,19 +9,19 @@
       }
       us_m1_garand {
         rank:i = 4
-        reqAir:t = "us_m1_carbine"
+        reqAir:t = ""
       }
       us_m16_ar {
         rank:i = 5
-        reqAir:t = "us_m1_garand"
+        reqAir:t = ""
       }
       us_m16a2_ar {
         rank:i = 6
-        reqAir:t = "us_m16_ar"
+        reqAir:t = ""
       }
       us_m16a4_standard {
         rank:i = 7
-        reqAir:t = "us_m16a2_ar"
+        reqAir:t = ""
       }
     }
     range {
@@ -31,11 +31,11 @@
       }
       us_m21_dmr {
         rank:i = 5
-        reqAir:t = "us_m1903a4_springfield"
+        reqAir:t = ""
       }
       us_m24_dmr {
         rank:i = 6
-        reqAir:t = "us_m21_dmr"
+        reqAir:t = ""
       }
     }
     range {
@@ -45,7 +45,7 @@
       }
       us_m1919a6_browning_mg {
         rank:i = 5
-        reqAir:t = "us_m1918a2_browning_lmg"
+        reqAir:t = ""
       }
     }
     range {
@@ -55,15 +55,15 @@
       }
       us_m1a1_thompson {
         rank:i = 4
-        reqAir:t = "us_m3a1_smg"
+        reqAir:t = ""
       }
       us_m1921_28_thompson {
         rank:i = 5
-        reqAir:t = "us_m1a1_thompson"
+        reqAir:t = ""
       }
       us_xm177e1 {
         rank:i = 5
-        reqAir:t = "us_m1921_28_thompson"
+        reqAir:t = ""
       }
     }
     range {
@@ -121,23 +121,23 @@
       }
       ussr_svt_40 {
         rank:i = 4
-        reqAir:t = "ussr_sks"
+        reqAir:t = ""
       }
       ussr_as_44 {
         rank:i = 5
-        reqAir:t = "ussr_svt_40"
+        reqAir:t = ""
       }
       ussr_ak_47 {
         rank:i = 5
-        reqAir:t = "ussr_as_44"
+        reqAir:t = ""
       }
       ussr_akm {
         rank:i = 6
-        reqAir:t = "ussr_ak_47"
+        reqAir:t = ""
       }
       ussr_ak_74m_standard {
         rank:i = 7
-        reqAir:t = "ussr_akm"
+        reqAir:t = ""
       }
     }
     range {
@@ -147,11 +147,11 @@
       }
       ussr_avs_36_sniper {
         rank:i = 5
-        reqAir:t = "ussr_mosin_m91"
+        reqAir:t = ""
       }
       ussr_sv_98 {
         rank:i = 6
-        reqAir:t = "ussr_avs_36_sniper"
+        reqAir:t = ""
       }
     }
     range {
@@ -161,7 +161,7 @@
       }
       ussr_rpk {
         rank:i = 6
-        reqAir:t = "ussr_rd_44"
+        reqAir:t = ""
       }
     }
     range {
@@ -171,11 +171,11 @@
       }
       ussr_ppd_40 {
         rank:i = 4
-        reqAir:t = "ussr_pps_43"
+        reqAir:t = ""
       }
       ussr_ppsh_41 {
         rank:i = 5
-        reqAir:t = "ussr_ppd_40"
+        reqAir:t = ""
       }
     }
     range {

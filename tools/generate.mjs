@@ -76,10 +76,11 @@ for (const country of ['country_usa', 'country_ussr']) {
       .sort((a, b) => a.br - b.br || a.id.localeCompare(b.id));
     if (!chain.length) continue;
     lines.push('    range {');
-    let previous = '';
+    // Leave reqAir empty: the tree links consecutive entries of a range automatically
+    // (shoptree.nut follows idx+1 while the next entry has no requirement), which is the same
+    // path the stock trees use for their numbered rows.
     for (const unit of chain) {
-      lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = "' + previous + '"', '      }');
-      previous = unit.id;
+      lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = ""', '      }');
     }
     lines.push('    }');
   }
