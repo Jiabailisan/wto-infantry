@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "jiabailisan.infantry",
+  "name": {
+    "zh-CN": "步兵单位（试验）",
+    "en": "Infantry Units (Experimental)"
+  },
+  "version": "0.1.0",
+  "author": "Jiabailisan",
+  "description": {
+    "zh-CN": "把客户端里已有经济条目、但没有商店入口的步兵单位挂进美国与苏联科技树的 firearms 分支，用于验证步兵链路。",
+    "en": "Lists the client's own infantry units (they already have economy entries but no shop node) under a firearms branch on the USA and USSR trees, to test the infantry chain."
+  },
+  "api_version": "0.1-experimental",
+  "game_versions": ["2.61.0.*"]
+}
