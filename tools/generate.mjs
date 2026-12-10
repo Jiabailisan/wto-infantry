@@ -103,6 +103,18 @@ const opened = (shopText.match(/\{/g) ?? []).length;
 const closed = (shopText.match(/\}/g) ?? []).length;
 if (opened !== closed) throw new Error('shop patch braces are unbalanced: ' + opened + ' vs ' + closed);
 
+// Era gates: rank.blk ships per-branch counters, and the human branch keeps 6/5/6/6/6. Those
+// lock every era behind purchases, so the tree shows a locked block instead of a connected line.
+const rankLines = ['// Infantry era gates: unlock each human era without a purchase count.'];
+rankLines.push('"@override:needBuyToOpenNextInEra" {');
+for (const country of ['country_usa', 'country_ussr']) {
+  rankLines.push('  "@override:' + country + '" {');
+  for (let era = 1; era <= 8; era += 1) rankLines.push('    needBuyToOpenNextInEraHuman' + era + ':i = 0');
+  rankLines.push('  }');
+}
+rankLines.push('}');
+writeFileSync(join(out, 'client/packs/char.vromfs.bin/config/rank.blk.patch.blk'), rankLines.join('\n') + '\n');
+
 const target = join(out, 'client/packs/char.vromfs.bin/config/shop.blk.patch.blk');
 mkdirSync(dirname(target), { recursive: true });
 writeFileSync(target, shopText);

@@ -1,0 +1,23 @@
+// Infantry era gates: unlock each human era without a purchase count.
+"@override:needBuyToOpenNextInEra" {
+  "@override:country_usa" {
+    needBuyToOpenNextInEraHuman1:i = 0
+    needBuyToOpenNextInEraHuman2:i = 0
+    needBuyToOpenNextInEraHuman3:i = 0
+    needBuyToOpenNextInEraHuman4:i = 0
+    needBuyToOpenNextInEraHuman5:i = 0
+    needBuyToOpenNextInEraHuman6:i = 0
+    needBuyToOpenNextInEraHuman7:i = 0
+    needBuyToOpenNextInEraHuman8:i = 0
+  }
+  "@override:country_ussr" {
+    needBuyToOpenNextInEraHuman1:i = 0
+    needBuyToOpenNextInEraHuman2:i = 0
+    needBuyToOpenNextInEraHuman3:i = 0
+    needBuyToOpenNextInEraHuman4:i = 0
+    needBuyToOpenNextInEraHuman5:i = 0
+    needBuyToOpenNextInEraHuman6:i = 0
+    needBuyToOpenNextInEraHuman7:i = 0
+    needBuyToOpenNextInEraHuman8:i = 0
+  }
+}
