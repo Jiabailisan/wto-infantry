@@ -6,108 +6,132 @@
       us_m1_carbine {
         rank:i = 4
         reqAir:t = ""
+        rankPosXY:p2 = 1, 4
       }
       us_m1_garand {
         rank:i = 4
         reqAir:t = "us_m1_carbine"
+        rankPosXY:p2 = 1, 4
       }
       us_m16_ar {
         rank:i = 5
         reqAir:t = "us_m1_garand"
+        rankPosXY:p2 = 1, 5
       }
       us_m16a2_ar {
         rank:i = 6
         reqAir:t = "us_m16_ar"
+        rankPosXY:p2 = 1, 6
       }
       us_m16a4_standard {
         rank:i = 7
         reqAir:t = "us_m16a2_ar"
+        rankPosXY:p2 = 1, 7
       }
     }
     range {
       us_m1903a4_springfield {
         rank:i = 4
         reqAir:t = ""
+        rankPosXY:p2 = 2, 4
       }
       us_m21_dmr {
         rank:i = 5
         reqAir:t = "us_m1903a4_springfield"
+        rankPosXY:p2 = 2, 5
       }
       us_m24_dmr {
         rank:i = 6
         reqAir:t = "us_m21_dmr"
+        rankPosXY:p2 = 2, 6
       }
     }
     range {
       us_m1918a2_browning_lmg {
         rank:i = 4
         reqAir:t = ""
+        rankPosXY:p2 = 3, 4
       }
       us_m1919a6_browning_mg {
         rank:i = 5
         reqAir:t = "us_m1918a2_browning_lmg"
+        rankPosXY:p2 = 3, 5
       }
     }
     range {
       us_m3a1_smg {
         rank:i = 4
         reqAir:t = ""
+        rankPosXY:p2 = 4, 4
       }
       us_m1a1_thompson {
         rank:i = 4
         reqAir:t = "us_m3a1_smg"
+        rankPosXY:p2 = 4, 4
       }
       us_m1921_28_thompson {
         rank:i = 5
         reqAir:t = "us_m1a1_thompson"
+        rankPosXY:p2 = 4, 5
       }
       us_xm177e1 {
         rank:i = 5
         reqAir:t = "us_m1921_28_thompson"
+        rankPosXY:p2 = 4, 5
       }
     }
     range {
       colt_9_mm_smg {
         rank:i = 6
         reqAir:t = ""
+        rankPosXY:p2 = 5, 6
       }
       m249_para {
         rank:i = 6
         reqAir:t = ""
+        rankPosXY:p2 = 5, 6
       }
       m24 {
         rank:i = 6
         reqAir:t = ""
+        rankPosXY:p2 = 5, 6
       }
       m4a1 {
         rank:i = 6
         reqAir:t = ""
+        rankPosXY:p2 = 5, 6
       }
       fn_scar {
         rank:i = 7
         reqAir:t = ""
+        rankPosXY:p2 = 5, 7
       }
     }
     range {
       m16a4 {
         rank:i = 7
         reqAir:t = ""
+        rankPosXY:p2 = 6, 7
       }
       mac_11 {
         rank:i = 7
         reqAir:t = ""
+        rankPosXY:p2 = 6, 7
       }
       m110a1_sdmr {
         rank:i = 7
         reqAir:t = ""
+        rankPosXY:p2 = 6, 7
       }
       us_m240b {
         rank:i = 7
         reqAir:t = ""
+        rankPosXY:p2 = 6, 7
       }
       sig_xm5 {
         rank:i = 8
         reqAir:t = ""
+        rankPosXY:p2 = 6, 8
       }
     }
   }
@@ -118,112 +142,137 @@
       ussr_sks {
         rank:i = 4
         reqAir:t = ""
+        rankPosXY:p2 = 1, 4
       }
       ussr_svt_40 {
         rank:i = 4
         reqAir:t = "ussr_sks"
+        rankPosXY:p2 = 1, 4
       }
       ussr_as_44 {
         rank:i = 5
         reqAir:t = "ussr_svt_40"
+        rankPosXY:p2 = 1, 5
       }
       ussr_ak_47 {
         rank:i = 5
         reqAir:t = "ussr_as_44"
+        rankPosXY:p2 = 1, 5
       }
       ussr_akm {
         rank:i = 6
         reqAir:t = "ussr_ak_47"
+        rankPosXY:p2 = 1, 6
       }
       ussr_ak_74m_standard {
         rank:i = 7
         reqAir:t = "ussr_akm"
+        rankPosXY:p2 = 1, 7
       }
     }
     range {
       ussr_mosin_m91 {
         rank:i = 4
         reqAir:t = ""
+        rankPosXY:p2 = 2, 4
       }
       ussr_avs_36_sniper {
         rank:i = 5
         reqAir:t = "ussr_mosin_m91"
+        rankPosXY:p2 = 2, 5
       }
       ussr_sv_98 {
         rank:i = 6
         reqAir:t = "ussr_avs_36_sniper"
+        rankPosXY:p2 = 2, 6
       }
     }
     range {
       ussr_rd_44 {
         rank:i = 4
         reqAir:t = ""
+        rankPosXY:p2 = 3, 4
       }
       ussr_rpk {
         rank:i = 6
         reqAir:t = "ussr_rd_44"
+        rankPosXY:p2 = 3, 6
       }
     }
     range {
       ussr_pps_43 {
         rank:i = 4
         reqAir:t = ""
+        rankPosXY:p2 = 4, 4
       }
       ussr_ppd_40 {
         rank:i = 4
         reqAir:t = "ussr_pps_43"
+        rankPosXY:p2 = 4, 4
       }
       ussr_ppsh_41 {
         rank:i = 5
         reqAir:t = "ussr_ppd_40"
+        rankPosXY:p2 = 4, 5
       }
     }
     range {
       aksu_74 {
         rank:i = 6
         reqAir:t = ""
+        rankPosXY:p2 = 5, 6
       }
       pp_19_bizon {
         rank:i = 6
         reqAir:t = ""
+        rankPosXY:p2 = 5, 6
       }
       sv_98 {
         rank:i = 6
         reqAir:t = ""
+        rankPosXY:p2 = 5, 6
       }
       ak_74m {
         rank:i = 7
         reqAir:t = ""
+        rankPosXY:p2 = 5, 7
       }
       asm_val {
         rank:i = 7
         reqAir:t = ""
+        rankPosXY:p2 = 5, 7
       }
       rpk_74m {
         rank:i = 7
         reqAir:t = ""
+        rankPosXY:p2 = 5, 7
       }
     }
     range {
       ak_15 {
         rank:i = 7
         reqAir:t = ""
+        rankPosXY:p2 = 6, 7
       }
       svd_m {
         rank:i = 7
         reqAir:t = ""
+        rankPosXY:p2 = 6, 7
       }
       ak_12 {
         rank:i = 8
         reqAir:t = ""
+        rankPosXY:p2 = 6, 8
       }
       ussr_pkp_pecheneg {
         rank:i = 8
         reqAir:t = ""
+        rankPosXY:p2 = 6, 8
       }
       kord_6p67 {
         rank:i = 8
         reqAir:t = ""
+        rankPosXY:p2 = 6, 8
       }
     }
   }

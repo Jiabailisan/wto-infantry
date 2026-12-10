@@ -70,32 +70,40 @@ for (const country of ['country_usa', 'country_ussr']) {
   if (!list.length) continue;
   lines.push('"@override:' + country + '" {', '  firearms {');
   // One column per squad role, lowest battle rating at the top, like the stock trees.
-  // Research columns keep each unit's own era; reqAir chains them so the tree draws the links.
-  for (const role of ['assault', 'sniper', 'gunner', 'support']) {
+  // Explicit grid coordinates, the mechanism the stock helicopter branch uses when rows and
+  // columns cannot be derived from the range order. Column 1..4 = role, row = era.
+  const roles = ['assault', 'sniper', 'gunner', 'support'];
+  roles.forEach((role, roleIndex) => {
     const chain = list.filter((unit) => unit.squadType === role && !unit.premium)
       .sort((a, b) => a.br - b.br || a.id.localeCompare(b.id));
-    if (!chain.length) continue;
+    if (!chain.length) return;
     lines.push('    range {');
-    // Keep each unit's own era. The connecting line is drawn from the explicit reqAir pair in
-    // shop.blk (shop.nut builds treeData.lines from it), so every unit names its predecessor.
     let previous = '';
     for (const unit of chain) {
-      lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = "' + previous + '"', '      }');
+      lines.push('      ' + unit.id + ' {');
+      lines.push('        rank:i = ' + unit.rank);
+      lines.push('        reqAir:t = "' + previous + '"');
+      lines.push('        rankPosXY:p2 = ' + (roleIndex + 1) + ', ' + unit.rank);
+      lines.push('      }');
       previous = unit.id;
     }
     lines.push('    }');
-  }
-  // Premium area: two columns, each card keeps its own era.
+  });
+  // Premium columns continue the same grid, two columns wide.
   const premium = list.filter((unit) => unit.premium).sort((a, b) => a.br - b.br || a.id.localeCompare(b.id));
   const half = Math.ceil(premium.length / 2);
-  for (const chunk of [premium.slice(0, half), premium.slice(half)]) {
-    if (!chunk.length) continue;
+  [premium.slice(0, half), premium.slice(half)].forEach((chunk, colIndex) => {
+    if (!chunk.length) return;
     lines.push('    range {');
     for (const unit of chunk) {
-      lines.push('      ' + unit.id + ' {', '        rank:i = ' + unit.rank, '        reqAir:t = ""', '      }');
+      lines.push('      ' + unit.id + ' {');
+      lines.push('        rank:i = ' + unit.rank);
+      lines.push('        reqAir:t = ""');
+      lines.push('        rankPosXY:p2 = ' + (roles.length + 1 + colIndex) + ', ' + unit.rank);
+      lines.push('      }');
     }
     lines.push('    }');
-  }
+  });
   lines.push('  }', '}');
 }
 
