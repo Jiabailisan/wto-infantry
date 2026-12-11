@@ -5,7 +5,7 @@
     "zh-CN": "步兵扩展（科技树与步兵对战）",
     "en": "Infantry Expansion (Tech Tree & Battles)"
   },
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "Jiabailisan",
   "description": {
     "zh-CN": "将客户端自带的 49 个美苏步兵单位加入科技树，新增步兵对战（街机／历史，24v24），并改进 AI 步兵的行动与战斗。需要 WT-Offline 包含步兵补丁。",

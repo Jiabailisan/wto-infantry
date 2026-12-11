@@ -7,7 +7,7 @@
  *  2. catalogues 阶段：把两个活动注入 GameModes 实例（本体没有注册 API，只能覆写实例方法，
  *     与 wto-ai-ground-mix 的写法一致），声明 missionRuleKeys 含 useHumanBots，
  *     客户端拉 digest/info 时就能看到它们：
- *       · 107 infantry_event           难度 arcade    —— 已有的「机动步兵」活动（保持不变）；
+ *       · 107 infantry_event           难度 arcade    —— 「步兵战役 (街机模式)」；
  *       · 108 infantry_event_realistic 难度 realistic —— 历史/现实（RB）步兵活动，AI 名单按
  *         economicRankHistorical 取窗口（econ 表里步兵三个难度的 mrank 目前完全相同）。
  *  3. 开局：只包 battleMatchmaker.enqueue，且只对这些活动 id 的 launch 追加 customBots.humans、
@@ -80,8 +80,10 @@ const EVENTS: readonly InfantryEvent[] = [
     id: 107,
     name: 'infantry_event',
     economicName: 'infantry_event',
-    // 原版 lang 已有这一条：菜单里显示成 Mobile Infantry。
-    locName: 'loading_bg/login_layer_mobile_infantry',
+    // 本模组 lang 补丁（inf.csv.patch.csv）按原版 event/cbt_human_combined_ab/name 提供，去掉地区后缀：
+    // 「步兵战役 (街机模式)」/ Infantry Battles (Arcade Battles)。战报标题也按 events/<name>/name 查这一条。
+    // 旧值 loading_bg/login_layer_mobile_infantry（机动步兵）是登录背景图标题，不是模式名。
+    locName: 'events/infantry_event/name',
     difficulty: 'arcade',
   },
   {
@@ -89,6 +91,7 @@ const EVENTS: readonly InfantryEvent[] = [
     name: 'infantry_event_realistic',
     economicName: 'infantry_event_realistic',
     // 原版 lang 已有这一条（menu_events.csv）：菜单里显示成 Infantry Battles (Realistic Battles)。
+    // 战报标题按 events/infantry_event_realistic/name 查，由本模组 lang 补丁提供同一文本。
     locName: 'event/cbt_human_combined_rb/name',
     difficulty: 'realistic',
   },

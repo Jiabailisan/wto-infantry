@@ -1,6 +1,6 @@
 # 步兵扩展（科技树与步兵对战）/ Infantry Expansion (Tech Tree & Battles)
 
-版本 1.0.1 · 仓库：<https://github.com/Jiabailisan/wto-infantry> · 模组 ID：`jiabailisan.infantry` · 作者：Jiabailisan
+版本 1.0.2 · 仓库：<https://github.com/Jiabailisan/wto-infantry> · 模组 ID：`jiabailisan.infantry` · 作者：Jiabailisan
 
 把客户端自带的步兵单位（`unitClass = exp_human`）接进离线版（WT-Offline）的全链路：美/苏科技树的
 `firearms` 页、研发与购买、改装、乘员、试驾，以及带 AI 步兵的步兵对战。
@@ -18,7 +18,7 @@
 | 模组 ID | `jiabailisan.infantry`（与 `jiabailisan.*` 其他模组一致；0.1.0 时代就是这个 id） |
 | 作者 | Jiabailisan |
 | 仓库 | <https://github.com/Jiabailisan/wto-infantry> |
-| 模组版本 | `1.0.1` |
+| 模组版本 | `1.0.2` |
 | 游戏版本 | `2.61.0.*`（实测 2.61.0.67） |
 | `api_version` | `0.1-experimental`（模组清单 schema 要求固定此值） |
 | WT-Offline | **必须包含步兵上游补丁**：`ea34016..wto-infantry-native` 的两个提交（见下） |
@@ -40,7 +40,7 @@
 - 步兵试驾：小队全灭 3 秒后自动重开。
 
 ### 1.2 步兵对战（服务端脚本 `server/index.ts`）
-- 两个活动：**107 机动步兵（街机）**、**108 步兵战斗（历史）**，共用 `infdom`/`infctr` 的 5 张图
+- 两个活动：**107 步兵战役（街机模式）**、**108 步兵战役（历史模式）**，共用 `infdom`/`infctr` 的 5 张图
   （`granitograd_infdom`、`almassa_infdom`、`kivu_infdom`、`granitograd_infctr`、`almassa_infctr`）。
 - **24v24（48 槽）**：1 名本地玩家 + 47 名 AI。步兵图本身是 64 槽/方，这里只开 48。
 - **固定美苏对抗**：玩家在美方则苏军为敌，反之亦然；不再让本体为 human 复用的空战混编概率掷出同国对战。
@@ -188,14 +188,14 @@ ls native/wto-net/src/navmesh_human_fix.c patches/native/navmesh_human_fix.jsonc
 
 | 文件 | 作用 |
 | --- | --- |
-| `mod.jsonc` | 清单（id `jiabailisan.infantry`、author Jiabailisan、version 1.0.1、`server.entry`） |
+| `mod.jsonc` | 清单（id `jiabailisan.infantry`、author Jiabailisan、version 1.0.2、`server.entry`） |
 | `LICENSE` | AGPL-3.0（仓库原样保留） |
 | `.gitignore` | `*.zip`（仓库原样保留） |
 | `char.vromfs.bin/config/shop.blk.patch.jsonc` | 美/苏各 6 列 firearms 页，49 个单位的 upsert |
 | `char.vromfs.bin/config/rank.blk.patch.jsonc` | 时代解锁门槛（按可研发区实际单位数） |
 | `char.vromfs.bin/config/wpcost.blk.patch.jsonc` | 两个 VII 级 Standard 的 `reqAir` |
 | `char.vromfs.bin/config/game_settings.blk.patch.jsonc` | `HumanEventAccess` + `HumanOfllineMissions` |
-| `lang.vromfs.bin/lang/inf.csv.patch.csv` | 2 个地点名 + 3 个改装件名 |
+| `lang.vromfs.bin/lang/inf.csv.patch.csv` | 2 个地点名 + 3 个改装件名 + 2 个活动名（菜单与战报标题） |
 | `mis.vromfs.bin/.../testflight_human_training_ground_mission.blk.patch.blk` | 试驾全灭 3 秒自动重开 |
 | `game.vromfs.bin/game/infantry/es/wto_inf_fix_capzone_nav.das` | 占点导航点兜底（无寻路网格时补中心点） |
 | `game.vromfs.bin/game/infantry/es/wto_inf_restore_control.das` | 控制权兜底（5 秒 / 1 次 / WARN 10 秒） |
@@ -255,6 +255,10 @@ ls native/wto-net/src/navmesh_human_fix.c patches/native/navmesh_human_fix.jsonc
 ---
 
 ## 9. 变更记录
+
+### 1.0.2
+- 活动 107 改用原版步兵活动名「步兵战役 (街机模式)」/ Infantry Battles (Arcade Battles)；此前使用的「机动步兵」是登录背景图标题，不是模式名。
+- 战报标题不再显示内部名 `infantry_event` / `infantry_event_realistic`：语言补丁补上 `events/infantry_event/name` 与 `events/infantry_event_realistic/name`，各语言文本取自原版同名活动（去掉地区后缀）。
 
 ### 1.0.1
 - 模组名称改为「步兵扩展（科技树与步兵对战）/ Infantry Expansion (Tech Tree & Battles)」，启动器中的描述精简为一句话；功能与数据未改动。
