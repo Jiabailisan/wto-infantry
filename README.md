@@ -1,11 +1,11 @@
-# wto-infantry 1.0.0
+# 步兵扩展（科技树与步兵对战）/ Infantry Expansion (Tech Tree & Battles)
 
-仓库：<https://github.com/Jiabailisan/wto-infantry> · 模组 ID：`jiabailisan.infantry` · 作者：Jiabailisan
+版本 1.0.1 · 仓库：<https://github.com/Jiabailisan/wto-infantry> · 模组 ID：`jiabailisan.infantry` · 作者：Jiabailisan
 
 把客户端自带的步兵单位（`unitClass = exp_human`）接进离线版（WT-Offline）的全链路：美/苏科技树的
 `firearms` 页、研发与购买、改装、乘员、试驾，以及带 AI 步兵的步兵对战。
 
-**这是 0.1.0 试验版之后的第一个发布版（1.0.0）**：诊断探针与已停用的实验脚本已移除，服务端脚本从
+**1.0.0 是 0.1.0 试验版之后的第一个发布版**：诊断探针与已停用的实验脚本已移除，服务端脚本从
 “试验开关”改为“发布开关”，并新增能力检测与依赖说明。仓库历史里被删掉的 `client/gui-patches`
 （解锁 HUMAN 单位类型）与 `tools/generate.mjs`（补丁生成器）不再需要：本版改为提交现成的数据补丁。
 
@@ -18,7 +18,7 @@
 | 模组 ID | `jiabailisan.infantry`（与 `jiabailisan.*` 其他模组一致；0.1.0 时代就是这个 id） |
 | 作者 | Jiabailisan |
 | 仓库 | <https://github.com/Jiabailisan/wto-infantry> |
-| 模组版本 | `1.0.0`（接在仓库原版本 0.1.0 之后） |
+| 模组版本 | `1.0.1` |
 | 游戏版本 | `2.61.0.*`（实测 2.61.0.67） |
 | `api_version` | `0.1-experimental`（模组清单 schema 要求固定此值） |
 | WT-Offline | **必须包含步兵上游补丁**：`ea34016..wto-infantry-native` 的两个提交（见下） |
@@ -188,7 +188,7 @@ ls native/wto-net/src/navmesh_human_fix.c patches/native/navmesh_human_fix.jsonc
 
 | 文件 | 作用 |
 | --- | --- |
-| `mod.jsonc` | 清单（id `jiabailisan.infantry`、author Jiabailisan、version 1.0.0、`server.entry`） |
+| `mod.jsonc` | 清单（id `jiabailisan.infantry`、author Jiabailisan、version 1.0.1、`server.entry`） |
 | `LICENSE` | AGPL-3.0（仓库原样保留） |
 | `.gitignore` | `*.zip`（仓库原样保留） |
 | `char.vromfs.bin/config/shop.blk.patch.jsonc` | 美/苏各 6 列 firearms 页，49 个单位的 upsert |
@@ -256,7 +256,10 @@ ls native/wto-net/src/navmesh_human_fix.c patches/native/navmesh_human_fix.jsonc
 
 ## 9. 变更记录
 
-### 1.0.0（本版）
+### 1.0.1
+- 模组名称改为「步兵扩展（科技树与步兵对战）/ Infantry Expansion (Tech Tree & Battles)」，启动器中的描述精简为一句话；功能与数据未改动。
+
+### 1.0.0
 - 仓库身份：id 回到 `jiabailisan.infantry`、author `Jiabailisan`、版本 1.0.0（接在仓库原 0.1.0 之后），
   去掉对 `jiabailisan.infantry` 的自我冲突声明；仓库根目录即模组根目录。
 - 服务端脚本：试验开关 → 发布开关（默认启用，`WTO_INFANTRY_EVENT=0` 关闭）；新增能力检测与依赖提示；
