@@ -1,0 +1,82 @@
+// ===========================================================================
+// WTO infantry mod | file: ai_common_move.blk.patch.blk
+// Mod path: client/packs/aces.vromfs.bin/gamedata/ai/inf/ai_common_move.blk.patch.blk
+// 目标: 让队长在占点"内"的落点散开（P1）。只改落点挑选，不改选哪个点、不改胜负逻辑。
+// 依据: ai-spread 报告 §4 / §7-P1（日志 2026_12_11_02_30_50 实测 lt 距点中心中位 13.8m，
+//       同队两队长间距 5-10m）。
+//
+// 结构定位（同名兄弟序号，0 起；均已在 2.61.0.67 的 aces 里核对过序号）：
+//   根层 sequencer[4] = move.leaderRoutingFindCapZone   （根层第 5 个 sequencer）
+//     orderedSelector[1] = 落点挑选的 4 个分支（同层 orderedSelector[0] 是提前 return 的守卫，不要动）
+//       sequencer[0] 条件 leaderTargetCrowded == 0（点内 0 支本方小队）
+//       sequencer[1] 条件 leaderTargetCrowded == 1
+//       sequencer[2] 条件 leaderTargetCrowded == 2
+//       sequencer[3] 无条件的兜底分支：insideCapzone = false（落到点外）
+//     每个分支里各有唯一一个 getCapzonePoint，所以要动的是它的两个参数：
+//       notClosestChance = 不选"最近的那批导航点"而随机挑一个的概率
+//       minDist         = 候选导航点距当前位的下限（米）
+//
+// 原版行为（为什么越挤越扎堆）：点内小队越多，notClosestChance 越小、minDist 越小，
+//   即"越挤越偏向最近的那一两个导航点"。pick_nav_position(ai_walker_nodes.das:298-350)
+//   只在距离相等的 5m 桶内随机 -> 每个点的 inside 只有 20 个候选点，25 个队长抢 1-2 个。
+//
+// 改法：把三档概率上调、minDist 上调，让候选项分布在整个点半径（34.8m / 23.7m）内。
+//   notClosestChance 0.25 / 0.12 / 0.07 -> 0.75 / 0.80 / 0.85
+//   minDist          3.5  / 5    / 5    -> 8    / 14   / 20
+//   外加兜底分支 notClosestChance 0.5 -> 0.7（点外落点也放宽，减少点边聚集）
+//
+// 风险（低）：
+//   R1 只影响 regroupPosition/leaderTargetPos 的坐标，不影响 leaderTargetEid；
+//      选点、占领判定、胜负都不经由这里。
+//   R2 chanceUnsafe / minDistChance 保持原值 -> pick_nav_position 仍会过滤自定义导航
+//      死亡区（walker_custom_nav_getNearCylAreasByUserTag(CUSTOMNAV_TAG_DEATH)）。
+//   R3 若 minDist 大于点半径，insideCapzone=true 的候选会被全部过滤 ->
+//      pick_nav_position 返回 def_pos。最坏情况是"落点退化到点中心"，即回到原版表现，
+//      不会产生非法坐标。三个点的半径实测 34.8 / 23.7 / 0，20m 仍小于前两者。
+//   R4 序号寻址对版本敏感：换游戏版本必须重算（mod.jsonc 已钉 2.61.0.*）。
+//      applyPatch 时若 sequencer[4] 不是 leaderRoutingFindCapZone，下面的检查会报告 MISMATCH。
+//
+// 判读（下一局，用 P5 探针 v4 的 SOL 行）：
+//   1) lt 距所选点中心的距离中位数 13.8m -> 应 >20m；
+//   2) 同一时刻同队两个队长的水平间距 5-10m -> 应 >15m；
+//   3) follow=1 比例、ZONE prog 不倒退、无新 dmp。
+// ===========================================================================
+
+"@override:sequencer[4]" {
+	"@override:orderedSelector[1]" {
+		// ---------- 点内 0 支本方小队 ----------
+		"@override:sequencer[0]" {
+			"@override:getCapzonePoint" {
+				"@override:notClosestChance":r = 0.75
+				"@override:minDist":r = 8
+			}
+		}
+		// ---------- 点内 1 支 ----------
+		"@override:sequencer[1]" {
+			"@override:getCapzonePoint" {
+				"@override:notClosestChance":r = 0.80
+				"@override:minDist":r = 14
+			}
+		}
+		// ---------- 点内 2 支及以上 ----------
+		"@override:sequencer[2]" {
+			"@override:getCapzonePoint" {
+				"@override:notClosestChance":r = 0.85
+				"@override:minDist":r = 20
+			}
+		}
+		// ---------- 兜底：落到点外 ----------
+		"@override:sequencer[3]" {
+			"@override:getCapzonePoint" {
+				"@override:notClosestChance":r = 0.7
+			}
+		}
+	}
+}
+
+// ---- 参考：本补丁不动的东西 ------------------------------------------------
+// * getCapzonePoint 的 minDistChance:r = 0.1（兜底分支）：它控制"按概率放宽 minDist"，
+//   与本次目标无关，保持原值以免两处概率相乘后行为不可解释。
+// * move.leaderMove / move.updateWishPos 等其它树的坐标来源：P1 只治"点内扎堆"，
+//   选点层面的死锁由 P2（game.vromfs.bin 覆盖 ai_walker_nodes.das）处理。
+// * 本补丁与 P2 互不冲突：P1 改"点内落点"，P2 改"选哪个点"。

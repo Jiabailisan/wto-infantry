@@ -1,0 +1,18 @@
+// char.vromfs.bin -> config/rank.blk 增量补丁
+// 步兵（Human）时代解锁门槛改为本模组可研发区（range[0..3]）中该等级实际存在的单位数，
+// 避免要求数量超过可研发单位总数。原版 → 本模组：
+//   country_usa: IV 6→6, V 5→5, VI 6→2, VII 6→1
+//   country_ussr: IV 6→6, V 4→4, VI 6→3, VII 6→1
+// Human1..3 原版即为 0；Human8 没有更高等级，保持原值。
+{
+  "ops": [
+    {"op":"setParam","path":["needBuyToOpenNextInEra","country_usa"],"name":"needBuyToOpenNextInEraHuman4","value":{"type":"int","value":6}},
+    {"op":"setParam","path":["needBuyToOpenNextInEra","country_usa"],"name":"needBuyToOpenNextInEraHuman5","value":{"type":"int","value":5}},
+    {"op":"setParam","path":["needBuyToOpenNextInEra","country_usa"],"name":"needBuyToOpenNextInEraHuman6","value":{"type":"int","value":2}},
+    {"op":"setParam","path":["needBuyToOpenNextInEra","country_usa"],"name":"needBuyToOpenNextInEraHuman7","value":{"type":"int","value":1}},
+    {"op":"setParam","path":["needBuyToOpenNextInEra","country_ussr"],"name":"needBuyToOpenNextInEraHuman4","value":{"type":"int","value":6}},
+    {"op":"setParam","path":["needBuyToOpenNextInEra","country_ussr"],"name":"needBuyToOpenNextInEraHuman5","value":{"type":"int","value":4}},
+    {"op":"setParam","path":["needBuyToOpenNextInEra","country_ussr"],"name":"needBuyToOpenNextInEraHuman6","value":{"type":"int","value":3}},
+    {"op":"setParam","path":["needBuyToOpenNextInEra","country_ussr"],"name":"needBuyToOpenNextInEraHuman7","value":{"type":"int","value":1}}
+  ]
+}

@@ -1,0 +1,43 @@
+// mis.vromfs.bin -> 步兵试驾任务增量补丁（Dagor BLK 补丁格式，见 mod-dev-docs 02 §4.1）
+// 问题：试驾中小队全员阵亡后，日志出现 "no crew units are available to switch lost owned unit ... likely squad is dead"，
+//       之后不再生成玩家单位，只能手动重开任务。
+// 处理：新增每秒检查的触发器：玩家小队 soldier_01_1 全部阵亡时，等待 3 秒后 missionRestart 自动重开试驾。
+// 0.5.0 曾用 unitRespawn 重生，日志显示只重生 1 名士兵且未交回控制权，故改为重开任务。
+"@override:triggers" {
+  wto_player_squad_restart {
+    is_enabled:b = yes
+    comments:t = "WTO infantry mod: restart test drive after player squad is wiped out"
+    props {
+      actionsType:t = "PERFORM_ONE_BY_ONE"
+      conditionsType:t = "ALL"
+      enableAfterComplete:b = yes
+    }
+    events {
+      periodicEvent {
+        time:r = 1
+      }
+    }
+    conditions {
+      unitWhenStatus {
+        object_type:t = "isKilled"
+        object_marking:i = 0
+        check_objects:t = "all"
+        target_type:t = "isAlive"
+        check_period:r = 1
+        object_var_name:t = ""
+        object_var_comp_op:t = "equal"
+        object_var_value:i = 0
+        object:t = "soldier_01_1"
+      }
+    }
+    actions {
+      wait {
+        time:r = 3
+      }
+      missionRestart {
+      }
+    }
+    else_actions {
+    }
+  }
+}

@@ -2,15 +2,26 @@
   "format": 1,
   "id": "jiabailisan.infantry",
   "name": {
-    "zh-CN": "步兵单位（试验）",
-    "en": "Infantry Units (Experimental)"
+    "zh-CN": "步兵科技树（firearms 分支）",
+    "en": "Infantry Tech Tree (Firearms Branch)"
   },
-  "version": "0.1.0",
+  "version": "1.0.0",
   "author": "Jiabailisan",
   "description": {
-    "zh-CN": "把客户端里已有经济条目、但没有商店入口的步兵单位挂进美国与苏联科技树的 firearms 分支，用于验证步兵链路。",
-    "en": "Lists the client's own infantry units (they already have economy entries but no shop node) under a firearms branch on the USA and USSR trees, to test the infantry chain."
+    "zh-CN": "把客户端自带、已有 wpcost/unittags/译名但没有商店格子的 49 个步兵单位（美国 24、苏联 25）挂进美苏科技树的 firearms 分支，并开启 HumanEventAccess 以显示该页；服务端脚本提供两个步兵活动：107 机动步兵（街机）与 108 步兵战斗（历史），共用 infdom/infctr 五张图、固定美苏对抗、24v24（48 槽），AI 名单按分房 BR 取窗口。同时修正步兵 AI 的反装甲/对空/手雷与占点行为，补上试驾自动重开与控制权兜底。需要 WT-Offline 本体包含步兵上游补丁（human 单位类别 + allowedHumans 下发 + 原生 human 寻路网格），否则活动不会注册。仓库：https://github.com/Jiabailisan/wto-infantry",
+    "en": "Lists the client's own 49 infantry units (USA 24, USSR 25) under a firearms branch on the USA and USSR trees, enables the HumanEventAccess feature so the page is shown, and its server script adds two infantry events, 107 (arcade) and 108 (realistic), sharing the infdom/infctr mission list, fixed USA-vs-USSR sides, 24v24 (48 slots) and an AI pool windowed by battle rating. Also fixes infantry AI anti-tank/anti-air/grenade use and zone-taking, the test-flight restart and a control hand-back fallback. Requires a WT-Offline server that includes the infantry upstream patch (human unit class, customBots.allowedHumans, native human navmesh); without it the events are not registered. Repository: https://github.com/Jiabailisan/wto-infantry"
   },
   "api_version": "0.1-experimental",
-  "game_versions": ["2.61.0.*"]
+  // 服务端脚本要先于 vehicle-editor 包装开局方法，vehicle-editor 才能看到并重定向 AI 步兵名单（customBots.humans）到原版克隆。
+  "load_before": ["jiabailisan.vehicle-editor"],
+  "game_versions": ["2.61.0.*"],
+  // 本模组自己的 id 就是 jiabailisan.infantry，所以不再声明这个冲突；
+  // 旧版本 0.1.0 曾把 jiabailisan.infantry 列为 conflicts（当时本模组叫 local.wto-infantry-techtree），
+  // 现在两者是同一个模组，同目录里只能存在一份。
+  // 服务端脚本：packages/mods 的清单 schema 只允许 server.entry / server.tuning；
+  // entry 可省略（默认找 server/index.ts），这里显式写出便于审阅。
+  "server": {
+    "entry": "server/index.ts"
+  }
+  // 未使用 tech_tree_insertions：它只用于在同页已有载具之间插队，这里是整页新建。
 }

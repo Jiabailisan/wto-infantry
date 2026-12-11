@@ -1,0 +1,44 @@
+// aa2: 对空交战距离/瞄准扫掠修正（aces.vromfs.bin 增量补丁）
+// 本文件是【超集】：含已部署 at-tune 两处 + aa-fix 对空改动 + 本次修正。部署时直接替换同名文件。
+// 目标: templates/inf/weapons.blk
+//
+// A) 5 把地面发射器开启"可打低空飞行器"资格（原版 combatFiringLowAircrafts）。
+//    ai_combat_nodes.das:1732 的飞行器扫描只在 runShootAntiAircraft || runShootLowAircrafts 时执行，
+//    地面扫描 :1701 带 REQUIRE_NOT=unit_tag__aircraft —— 所以原版火箭筒对直升机"结构性不可达"。
+//    逐个枪块加，不加在共同祖先 launchers_ww2_preset 上：stinger/igla 也继承该祖先，
+//    一旦它们带上 lowAircraft，das:1429 的 unit_tag__tank != null && (antiAir && !lowAir) 就不再挡坦克。
+// B) MANPADS 交战距离 20,2000 -> 30,1500（用户要求的 1.5 km 上限；下限 30 -> 有效 27.3 m）。
+// C) MANPADS 瞄准扫掠 combatAimingPitchDegRange 0,20 -> -1,1。
+//    这是"举导弹朝天看"的直接成因：shootGuidedMissle.update 里
+//      angles.y += rad(pitch.x) + |sin(t*0.2)| * rad(pitch.y - pitch.x)
+//    即"真实方位再加 0..20 度向上偏置"。目标在地平线附近时，镜口被抬到地平线上方 0~20 度。
+//    原版是 -3,3；这里改成 -1,1：既不朝天，也保留一点点搜索扫掠。
+// D) at-tune 既有: 地面发射器有效窗口 18.2~110 m -> 10.9~275 m（10,250）。
+"@override:launchers_ww2_preset" {
+	"@override:combatFiringRange":p2 = 10, 250
+}
+
+"@override:m136_at4_gun" {
+	combatFiringLowAircrafts:b = true
+}
+"@override:rpg_2_gun" {
+	combatFiringLowAircrafts:b = true
+}
+"@override:rpg_7_gun" {
+	combatFiringLowAircrafts:b = true
+}
+"@override:pslr_1_gun" {
+	combatFiringLowAircrafts:b = true
+}
+"@override:m72_law_gun" {
+	combatFiringLowAircrafts:b = true
+}
+
+"@override:mpads_igla_gun" {
+	"@override:combatAimingPitchDegRange":p2 = -1, 1
+	"@override:combatFiringRange":p2 = 30, 1500
+}
+"@override:mpads_fim_92e_stinger_gun" {
+	"@override:combatAimingPitchDegRange":p2 = -1, 1
+	"@override:combatFiringRange":p2 = 30, 1500
+}

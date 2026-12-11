@@ -1,0 +1,20 @@
+// ai-items: 让 AI 认出 m67 / f1 破片手雷属于「可以扔」的雷种
+// 目标: templates/inf/modern_items.blk
+// 原版这两个物品模板都没有 item__grenadeType 字段；而 AI 侧：
+//   ai_combat_nodes.das:2766  find_best_grenade_ammo_item_id() 用
+//     query(itemEid) <| $ [es] (item__grenadeType : string; item__id : int)
+//   组件缺失 -> 该物品根本不被遍历 -> 永远选不到；
+//   templates/inf/ai.blk:630-640 modern_soldier_ai_grenades 只认
+//     antitank / flame / fougasse（反人员）与 antitank / flame（反载具）。
+//   squad_order.das:47 玩家下「扔破片手雷」命令时传的也是 "fougasse"。
+// 所以原版 m67/f1 既不能被 AI 自主投掷，也不能被玩家点名投掷。
+// 这里把它们标成 fougasse（原版语义里表示「破片手雷」的那个类型），
+// 不改数量、不改伤害、不改模型。
+
+"@override:m67_grenade_item" {
+	"@override:item__grenadeType":t = "fougasse"
+}
+
+"@override:f1_grenade_item" {
+	"@override:item__grenadeType":t = "fougasse"
+}

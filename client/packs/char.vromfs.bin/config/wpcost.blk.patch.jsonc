@@ -1,0 +1,9 @@
+// char.vromfs.bin -> config/wpcost.blk 增量补丁
+// 原版 us_m16a4_standard / ussr_ak_74m_standard 没有 reqAir（无研发前置）。
+// 与 shop.blk 的箭头保持一致：研发完同列 VI 级（M16A2 / AKM）后才能研发 VII 级 Standard。
+{
+  "ops": [
+    { "op": "setParam", "path": ["us_m16a4_standard"], "name": "reqAir", "value": { "type": "string", "value": "us_m16a2_ar" } },
+    { "op": "setParam", "path": ["ussr_ak_74m_standard"], "name": "reqAir", "value": { "type": "string", "value": "ussr_akm" } }
+  ]
+}

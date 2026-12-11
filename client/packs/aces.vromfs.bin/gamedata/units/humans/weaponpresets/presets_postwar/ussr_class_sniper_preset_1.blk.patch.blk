@@ -1,0 +1,33 @@
+// ai-items: 给非队长队员（soldier 1..4）的 4 号槽（手雷/道具槽）补手雷预设
+// 目标: gamedata/units/humans/weaponpresets/presets_postwar/ussr_class_sniper_preset_1.blk
+// 原版：只有队长 index 0 的 4 号槽有内容，其余队员 preset = ""，AI 手上没有任何手雷物品，
+//       所以 chooseBestWeapon(allowGrenades) 永远选不到手雷。
+// 预设名取自这些单位自身 WeaponSlots.slot4 列表，且无 reqModification -> 玩家侧零门槛。
+
+"@override:soldier[1]" {
+	"@override:weapon[1]" {
+		"@override:slot":i = 4
+		"@override:preset":t = "frag_grenade"
+	}
+}
+
+"@override:soldier[2]" {
+	"@override:weapon[1]" {
+		"@override:slot":i = 4
+		"@override:preset":t = "frag_grenade"
+	}
+}
+
+"@override:soldier[3]" {
+	"@override:weapon[1]" {
+		"@override:slot":i = 4
+		"@override:preset":t = "frag_grenade"
+	}
+}
+
+"@override:soldier[4]" {
+	"@override:weapon[1]" {
+		"@override:slot":i = 4
+		"@override:preset":t = "frag_grenade"
+	}
+}

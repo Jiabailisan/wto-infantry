@@ -1,0 +1,43 @@
+// aces.vromfs.bin -> gamedata/units/humans/weaponpresets/presets_postwar/ussr_class_gunner_preset_1.blk
+// 目的：让 AI/bot 步兵小队的 1 号队员在副武器槽（WeaponSlot index 2）携带反坦克火箭筒，
+//       使 ai_commons_antitank 的 hasAntiTankWeapons 条件成立（specialAIWeaponType=1 ROCKET_LAUNCHERS）。
+// 只动 soldier index 1（以及 index 2）的 slot 2，队长的无人机/医疗箱与其余队员保持不变。
+// 覆盖单位（这些单位都以本文件为 weapon_presets[0]）：ussr_rd_44
+// 武器预设名取自上述单位自身 WeaponSlots.slot2 列表，未新增任何武器项。
+
+"@override:soldier[1]" {
+	"@override:weapon[0]" {
+		"@override:slot":i = 2
+		"@override:preset":t = "rpg_2_default"
+	}
+}
+
+// ---- ai-items 追加：4 号槽手雷（原文件其余内容逐字保留）----
+
+"@override:soldier[1]" {
+	"@override:weapon[1]" {
+		"@override:slot":i = 4
+		"@override:preset":t = "frag_grenade"
+	}
+}
+
+"@override:soldier[2]" {
+	"@override:weapon[1]" {
+		"@override:slot":i = 4
+		"@override:preset":t = "frag_grenade"
+	}
+}
+
+"@override:soldier[3]" {
+	"@override:weapon[1]" {
+		"@override:slot":i = 4
+		"@override:preset":t = "frag_grenade"
+	}
+}
+
+"@override:soldier[4]" {
+	"@override:weapon[1]" {
+		"@override:slot":i = 4
+		"@override:preset":t = "frag_grenade"
+	}
+}

@@ -1,0 +1,11 @@
+// aa-fix: 让步兵 AI 把"坐在飞行器里的人"当成威胁（原版开关）
+// 目标: templates/inf/ai.blk
+// ai_danger_update.das:147-157：targetAirplanePilots=false 时，任何
+//   human_anim__vehicleSelected 带 unit_tag__aircraft 的目标都会从 agent_dangers 里被删除
+//   -> 步兵 AI 的感知里根本没有直升机（findDanger 全部读 agent_dangers）。
+// 该模板经 templates/inf/human_entities.blk:977 base_ai_soldiers 被所有步兵使用，
+// 所以这一处改动对全部时代/兵种的 AI 生效：会转向、会开枪（射程仍受 blackboard
+//   enemyRadius=75 / enemyFarRadius=500 约束，与原版对地一致）。
+"@override:modern_soldier_ai_dangers" {
+	"@override:agent_dangers__targetAirplanePilots":b = true
+}

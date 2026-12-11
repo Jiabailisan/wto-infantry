@@ -1,0 +1,12 @@
+// char.vromfs.bin -> config/game_settings.blk 增量补丁
+// 客户端 baseunittypes.nut 中 HUMAN.isAvailable = hasFeature("HumanEventAccess")；
+// 原版仅对开发/测试角色开放。condition:t = "" 与原版 SpendGold 等常开功能写法一致，使离线客户端显示 firearms 页。
+// HumanOfllineMissions（原版拼写如此）：aces.exe 内有该功能名字符串，推测原生层用它控制离线/本地任务中的步兵；
+// 开启以尝试修复机库伪装界面与试驾中士兵刚生成即被移除的问题（待游戏内验证）。
+// setParam 会覆盖首个 condition 并去重其余同名参数，platform_lock 保持不变。
+{
+  "ops": [
+    {"op":"setParam","path":["features","HumanEventAccess"],"name":"condition","value":{"type":"string","value":""}},
+    {"op":"setParam","path":["features","HumanOfllineMissions"],"name":"condition","value":{"type":"string","value":""}}
+  ]
+}

@@ -1,0 +1,8 @@
+// at-tune: 每队同时进行"远距离目标扫描"的 AI 数量 2 -> 6
+// 该配额只被 findPiercableEnemyVehicle（仅反坦克树使用）占用，不影响打步兵。
+"@override:team_bots_data" {
+	"@override:_group" {
+		"@override:team_bots__maxFarTracersAtOnce":i = 6
+		"@override:team_bots__maxFarTracersAtOnceSimplified":i = 3
+	}
+}

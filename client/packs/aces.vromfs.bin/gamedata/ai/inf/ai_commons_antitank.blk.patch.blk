@@ -1,0 +1,144 @@
+// aa3: 反坦克树（地面准备时间 + 对空 MANPADS 目标门）
+// 目标: gamedata/ai/inf/ai_commons_antitank.blk   本文件是【超集】：含 at-tune + aa-fix + aa2 全部改动 + aa3 修正。
+// 结构定位（子块按同名兄弟序号，0 起）:
+//   根 sequencer[1] = antitank.tryFindAndAttackVehicle
+//     > orderedSelector[1]=三条武器分支  sequencer[0]=AT枪(type3)  sequencer[1]=火箭筒(type1)  sequencer[2]=MANPADS(type5)
+//   根 sequencer[2] = antitank.checkAttack > periodicTimer（外层节流）
+//   根 sequencer[4] = antitank.shootWeapon（无制导开火，火箭/AT枪共用）
+//   根 sequencer[5] = antitank.shootGuided > success > shootGuidedMissle
+// aa3 相对 aa2 的两处变化（见 §MANPADS 分支注释）:
+//   1) 删除 ignoreWithNoCrew:b = true —— 该门用 get_crewman_alive_count(unit)，而 aircraft 模板不带 unit_crew
+//      （wtlibs/templates/units.blk: aircraft = base_unit+aircraft_ext+aircraft_grid_obj+plane_net_phys；unit_crew 只在 ground_unit 上），
+//      实测该门把『所有飞行器』一起挡掉：本局 134 条反坦克树样本里 MANPADS 分支停在 changeStance(crouch)、
+//      再无 rotateToPoint/changeWeapon/shootGuidedMissle；空槽位过滤改由 das 侧的 isDelayed 完成
+//      （game/infantry/ai/ai_combat_nodes.das 对空扫描新增 2 行护栏，见 aa3 交付说明）。
+//   2) ignoreFlyingSpeed 400 -> 500 km/h：AH-56A 是 0.12.0 里玩家唯一能开的直升机，400 只比它的极速高一点。
+
+"@override:sequencer[1]" {
+	"@override:orderedSelector[1]" {
+		// ================= AT 枪分支 (type 3) =================
+		"@override:sequencer[0]" {
+			"@override:findPiercableEnemyVehicle" {
+				"@override:ignoreMovingSpeed":r = 60
+				"@override:chanceTryNotPenetrate":r = 30
+			}
+			"@override:initPeriodicTimer" {
+				"@override:timePeriod":p2 = 2.5, 5
+			}
+			"@override:rotateToPoint" {
+				"@override:aimSpeedCoef":r = 0.9
+			}
+			"@override:wait" {
+				"@override:range":p2 = 0.25, 0.5
+			}
+			"@override:success" {
+				"@override:sequencer" {
+					"@override:wait[0]" {
+						"@override:range":p2 = 0.25, 0.5
+					}
+					"@override:wait[1]" {
+						"@override:range":p2 = 0.6, 1
+					}
+					"@override:rotateToPoint" {
+						"@override:aimSpeedCoef":r = 0.9
+					}
+				}
+			}
+		}
+		// ================= 火箭筒分支 (type 1) =================
+		"@override:sequencer[1]" {
+			"@override:findPiercableEnemyVehicle" {
+				"@override:ignoreMovingSpeed":r = 60
+				"@override:chanceTryNotPenetrate":r = 40
+				"@override:randOffset":p2 = 0.15, 0.05
+				// 对空：低空飞行器速度上限 30 -> 400 km/h，高度上限 自机+15 -> +400 m（das:1735/1741）
+				maxLowAircraftSpeed:r = 400
+				maxLowAircraftHeight:r = 400
+				// 提前量 7 s -> 1.5 s：悬停/慢速直升机不再被"7 秒后位置"推出距离窗口
+				shootAirPrepTime:r = 1.5
+			}
+			"@override:initPeriodicTimer" {
+				"@override:timePeriod":p2 = 2.5, 5
+			}
+			"@override:rotateToPoint" {
+				"@override:aimSpeedCoef":r = 1.2
+			}
+			"@override:wait" {
+				"@override:range":p2 = 0.25, 0.5
+			}
+			"@override:success" {
+				"@override:sequencer" {
+					"@override:wait[0]" {
+						"@override:range":p2 = 0.3, 0.6
+					}
+					"@override:wait[1]" {
+						"@override:range":p2 = 0.8, 1.2
+					}
+				}
+			}
+		}
+		// ================= MANPADS 分支 (type 5) =================
+		"@override:sequencer[2]" {
+			"@override:findPiercableEnemyVehicle" {
+				// 速度门 900 -> 500 km/h（das 内部 *1000/3600 = 138.9 m/s）：放行 AH-56A 全速，固定翼巡航(>500)基本跳过
+				"@override:ignoreFlyingSpeed":r = 500
+				// aa3: 删除 aa2 的 ignoreWithNoCrew:b = true。aircraft 模板没有 unit_crew（见文件头），
+				// 该门等于『任何飞行器都不许打』；空槽位过滤改到 das:1736 那段扫描里做（isDelayed + 原点）。
+				// 断掉"上级下令攻击某个地面载具"这条路：inTargetEidParam 指向一个永不被写入的黑板变量，
+				// get_or_create 默认 0 = INVALID -> das:1689 的 givenTargetOnly 恒为 false。
+				// 代价：玩家/队长明确下达"打那辆车"时，MANPADS 兵不再接这个单（他本来也打不了）。
+				"@override:inTargetEidParam":t = "wtoAaNoOrder"
+				shootAirPrepTime:r = 1.0
+				maxLowAircraftSpeed:r = 400
+				maxLowAircraftHeight:r = 400
+			}
+			"@override:initPeriodicTimer" {
+				"@override:timePeriod":p2 = 15, 25
+			}
+			"@override:rotateToPoint" {
+				"@override:aimSpeedCoef":r = 1.0
+			}
+			"@override:wait" {
+				"@override:range":p2 = 0.3, 0.6
+			}
+		}
+	}
+}
+
+// 外层轮询 7~15s -> 2~4s（尝试频率）
+"@override:sequencer[2]" {
+	"@override:periodicTimer" {
+		"@override:timePeriod":p2 = 2, 4
+	}
+}
+
+// ================= 无制导开火（火箭筒 / AT 枪共用） =================
+// 开火后冷却 10~20s -> 3~6s：原版每打一发要等 10~20 秒才能再尝试，是"意愿低"的主要来源之一
+"@override:sequencer[4]" {
+	"@override:initPeriodicTimer" {
+		"@override:timePeriod":p2 = 3, 6
+	}
+	"@override:success" {
+		"@override:shootAtUnit" {
+			"@override:minAimTime":p2 = 1.0, 1.4
+			"@override:time":p2 = 2.5, 3.5
+			"@override:cooldownTime":p2 = 0.2, 0.3
+		}
+	}
+}
+
+// ================= 制导（MANPADS） =================
+// 失败冷却 20~30s(v) -> 18~28s：一次锁定失败后不要立刻再举一次镜
+// 预热/锁定耐心 7/10(v) / 12/15(旧) -> 3/5：seekor 进不了 TRACKING 时最多举 3~5 秒就放下
+"@override:sequencer[5]" {
+	"@override:initPeriodicTimer" {
+		"@override:timePeriod":p2 = 18, 28
+	}
+	"@override:success" {
+		"@override:shootGuidedMissle" {
+			warmupTimeout:r = 3
+			targetTimeout:r = 5
+			doneTimeWait:r = 1.5
+		}
+	}
+}

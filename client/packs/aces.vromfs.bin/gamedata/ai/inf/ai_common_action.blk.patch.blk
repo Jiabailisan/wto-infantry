@@ -1,0 +1,30 @@
+// aa-fix: 玩家/队长下令"攻击载具"时，火箭筒也能对空中目标使用
+// 目标: gamedata/ai/inf/ai_common_action.blk
+// 结构定位（已用解码器核对）:
+//   sequencer[29] = soldier.attack_vehicle
+//     > sequencer[0] > orderedSelector[0] > sequencer[0]/findWeaponSlotWithSpecAIType(ROCKET_LAUNCHERS)
+//                                        > sequencer[1]/findWeaponSlotWithSpecAIType(ATGM_MPADS_LAUNCHERS)
+// 这两个节点带 targetEidParam=shootVehicle，于是 ai_combat_nodes.das:1429-1435 会按目标类型过滤：
+// 飞行器目标需要枪带 combatFiringAntiAircraft/LowAircrafts，且低空枪还要过
+//   maxLowAircraftSpeed(默认 30 km/h) 与 maxLowAircraftHeight(默认 自机+15 m)。
+// 火箭筒现在带 combatFiringLowAircrafts（见 weapons.blk 补丁），这两条默认值会把它挡掉 ->
+// 这里把同一对阈值放到 400 km/h / 400 m；MANPADS 分支一并放宽（它本来走
+// combatFiringAntiAircraft，不走低空门，改了也无副作用）。
+"@override:sequencer[29]" {
+	"@override:sequencer[0]" {
+		"@override:orderedSelector[0]" {
+			"@override:sequencer[0]" {
+				"@override:findWeaponSlotWithSpecAIType" {
+					maxLowAircraftSpeed:r = 400
+					maxLowAircraftHeight:r = 400
+				}
+			}
+			"@override:sequencer[1]" {
+				"@override:findWeaponSlotWithSpecAIType" {
+					maxLowAircraftSpeed:r = 400
+					maxLowAircraftHeight:r = 400
+				}
+			}
+		}
+	}
+}

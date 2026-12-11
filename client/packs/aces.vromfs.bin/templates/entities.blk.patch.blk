@@ -1,0 +1,14 @@
+// aa-fix: 解除"飞行器必须先打伤过地面单位才被防空 AI 视为目标"的隐藏门槛
+// 目标: templates/entities.blk
+// aircraft_ext 里 aircraft__troubleScore 初值是 0，而
+//   ai_combat_nodes.das:1737  if ... || aircraft__troubleScore <= 0.5  -> return
+// 即：troubleScore=0 的飞机/直升机永远进不了对空目标列表。只有
+//   ai_aircraft_trouble.das 的 try_add_aircraft_trouble_score（击杀 +1.0 / 命中 +0.5）
+// 且攻击者带原生 REQUIRE=airplane 标签时才累加；直升机是否带该原生标签无法从数据侧证实。
+// 直接把初值改成 1.0：飞行器一出现就是合法防空目标。
+// 注意：二进制里该子块名带类型后缀，必须写 "@override:aircraft__troubleScore:r"。
+"@override:aircraft_ext" {
+	"@override:aircraft__troubleScore:r" {
+		"@override:value":r = 1
+	}
+}
