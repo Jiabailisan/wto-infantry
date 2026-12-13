@@ -257,13 +257,15 @@ export default {
         ctx.logger.warn(`infantry event: no infdom/infctr mission in the game files, event disabled. ${PATCH_REQUIRED}`);
         return;
       }
-      const clashes = EVENTS.filter((event) => gameModes.byId(event.id) !== undefined);
+      const clashes = EVENTS.filter((event) =>
+        gameModes.byId(event.id) !== undefined
+        || (typeof gameModes.byName === 'function' && gameModes.byName(event.name) !== undefined));
       if (clashes.length > 0) {
         ctx.logger.warn(`infantry event: gameModeId ${clashes.map((event) => event.id).join(',')} already offered, event disabled`);
         return;
       }
 
-      const offered = new Map<number, OfferedModeLike>(EVENTS.map((event) => [event.id, buildOfferedMode(gameModes, missions, event)]));
+      const offered = new Map<number, OfferedModeLike>(EVENTS.map((event) => [event.id, buildOfferedMode(gameModes, missions, humans, event)]));
       const byId = (id: number): OfferedModeLike | undefined => offered.get(id);
       const byName = (name: string): OfferedModeLike | undefined =>
         EVENTS.flatMap((event) => (event.name === name || event.economicName === name ? [offered.get(event.id)!] : []))[0];
@@ -285,13 +287,12 @@ export default {
 
       // 3. 开局：只改本模组两个活动的 launch（同 wto-ai-ground-mix 的 wrapEnqueue 写法）
       undoList.push(override(matchmaker, 'enqueue', (original: any) => (input: any) => {
-        // 未打补丁的本体可能在评估 human 类别时抛异常（例如 fallbackBranch 里
-        // preferred[requiredClass] 为 undefined）。这里把它变成一次干净的拒绝：
-        // 客户端回到机库，绝不会因为本模组而在请求处理器里留下未捕获异常。
+        const isInfantryRequest = requestsInfantryMode(input);
         let outcome: any;
         try {
           outcome = original.call(matchmaker, input);
         } catch (error) {
+          if (!isInfantryRequest) throw error;
           ctx.logger.warn(`infantry event: enqueue raised (${String(error)}), launch refused. ${PATCH_REQUIRED}`);
           return { ok: false, error: 'BAD_PARAMS' };
         }
@@ -299,36 +300,31 @@ export default {
         const launch = outcome.launch;
         const event = EVENTS.find((entry) => entry.id === launch.modeId && entry.name === launch.modeName);
         if (!event) return outcome;
-        // 固定美苏对抗（只对这两个步兵活动）：玩家国家是 usa/ussr 之一时，己方只含该国、敌方只含另一国；
-        // 玩家国家不是这两国时（步兵单位只有美苏两页，实际上进不来）本模组不介入，原样返回本体结果。
-        // 本体 battle-coalitions 只为 human 复用了空战的混编概率（rbAirMixedChance），会掷出同国对战。
+
         const playerCountry = stripCountry(launch.country);
         const enemyCountry = playerCountry === 'usa' ? 'ussr' : playerCountry === 'ussr' ? 'usa' : '';
-        if (enemyCountry === '') {
-          ctx.logger.info(`infantry event launch: mode=${launch.modeId} country=${launch.country} not usa/ussr, stock coalitions left untouched`);
-          return outcome;
-        }
+        const overrideCoalitions = enemyCountry !== '';
         const playerSide: readonly string[] = [playerCountry];
         const enemySide: readonly string[] = [enemyCountry];
-        // playerTeam 不变（玩家仍在原来那一队），只是把两队各自的国家换成固定一边一国。
-        const countriesAllies: readonly string[] = launch.playerTeam === 1 ? playerSide : enemySide;
-        const countriesAxis: readonly string[] = launch.playerTeam === 2 ? playerSide : enemySide;
-        // 任务每方 64 槽，这里取两侧较小的正槽数兜底（步兵图是 64/64，实际不会低于 48）。
+        const countriesAllies: readonly string[] = overrideCoalitions
+          ? (launch.playerTeam === 1 ? playerSide : enemySide)
+          : (Array.isArray(launch.countriesAllies) ? launch.countriesAllies : [launch.countryAllies].filter(Boolean));
+        const countriesAxis: readonly string[] = overrideCoalitions
+          ? (launch.playerTeam === 2 ? playerSide : enemySide)
+          : (Array.isArray(launch.countriesAxis) ? launch.countriesAxis : [launch.countryAxis].filter(Boolean));
         const maxPlayers = Math.min(MAX_PLAYERS, missionSlotCap(launch.mission));
         const maxBots = Math.max(1, maxPlayers - 1);
-        // 联盟换掉后 customBots 也要按新双方重算：本体是用旧联盟国家建的池（这里重算步兵名单，两国都有）。
         const pool = poolForSides(humans, launch.minMrank, launch.maxMrank, event.difficulty, [countriesAllies, countriesAxis]);
         const sides = [countriesAllies[0]!, countriesAxis[0]!];
-        const pair = event.id === 108 && maxPlayers === 48 && !launch.isPve
+        const pair = overrideCoalitions && event.id === 108 && maxPlayers === 48 && !launch.isPve
           && (launch.playerTeam === 1 || launch.playerTeam === 2)
           && sides.every((country) => pool.some((unit) => unit.country === country))
           ? historicalPair(vehicles, sides, launch.minMrank, launch.maxMrank) : undefined;
+        const allowedSet = new Set([...countriesAllies, ...countriesAxis]);
+        const nextCustomBots = filterCustomBotsForCountries(launch.customBots, allowedSet, overrideCoalitions);
         ctx.logger.info(`infantry event launch: mode=${launch.modeId}(${event.difficulty}) mission=${launch.missionName}`
           + ` teamA=${countriesAllies.join('+')} teamB=${countriesAxis.join('+')} playerTeam=${launch.playerTeam}`
           + ` maxPlayers=${maxPlayers} maxBots=${maxBots} humans=${pool.length}`);
-        // 能力提示（只记日志，不改变结果）：打过补丁的本体算出的房间 BR 上限一定 >= 玩家阵容的
-        // 步兵 BR；明显低于它说明本体没有 human 类别（未打补丁），此时 AI 只会出坦克、连杀奖励
-        // 的 ediff 也会失效。这里只报告，让运维一眼看出装错了服务端。
         const lineupMrank = expectedLineupMrank(input, humans, event.difficulty);
         if (lineupMrank !== undefined && Number.isFinite(launch.maxMrank) && launch.maxMrank < lineupMrank) {
           ctx.logger.warn(`infantry event: room window ${launch.minMrank}..${launch.maxMrank} is below the lineup mrank ${lineupMrank};`
@@ -339,14 +335,14 @@ export default {
           launch: {
             ...launch,
             ...(pair ? { infantryB1Pair: pair } : {}),
-            countryAllies: countriesAllies[0],
-            countryAxis: countriesAxis[0],
-            countriesAllies,
-            countriesAxis,
-            // 一边一国，不再是对称混编
-            symmetricTeams: false,
-            // 本体补丁的条件块把它写成 customRules.customBots.allowedHumans（非空才写）
-            customBots: { ...launch.customBots, humans: pool },
+            ...(overrideCoalitions ? {
+              countryAllies: countriesAllies[0],
+              countryAxis: countriesAxis[0],
+              countriesAllies,
+              countriesAxis,
+              symmetricTeams: false,
+            } : {}),
+            customBots: { ...nextCustomBots, humans: pool },
             maxPlayers,
             maxBots,
           },
@@ -421,20 +417,61 @@ function expectedLineupMrank(input: { readonly slotVehicles?: readonly string[] 
   return ranks.length > 0 ? Math.max(0, Math.trunc(Math.max(...ranks))) : undefined;
 }
 
-/** 任务每方玩家槽位的较小正值（player_unit_template_64.blk 给步兵图 64/64）。 */
+/** Total match player capacity from per-side mission slots (teamA/teamB are per-side). */
 function missionSlotCap(mission: MissionHeaderLike | undefined): number {
   const sides = (mission ? [mission.playerSlots.teamA, mission.playerSlots.teamB] : []).filter((count) => count > 0);
-  return sides.length > 0 ? Math.min(...sides) : MAX_PLAYERS;
+  return sides.length > 0 ? Math.max(2, Math.min(...sides) * 2) : MAX_PLAYERS;
+}
+
+function requestsInfantryMode(input: any): boolean {
+  if (!input || typeof input !== 'object') return false;
+  const ids = new Set(EVENTS.map((e) => e.id));
+  const names = new Set(EVENTS.flatMap((e) => [e.name, e.economicName]));
+  if (typeof input.modeId === 'number' && ids.has(input.modeId)) return true;
+  if (typeof input.mode === 'number' && ids.has(input.mode)) return true;
+  if (typeof input.mode === 'string' && names.has(input.mode)) return true;
+  if (typeof input.modeName === 'string' && names.has(input.modeName)) return true;
+  if (Array.isArray(input.modes)) {
+    return input.modes.some((m: unknown) => (typeof m === 'number' && ids.has(m)) || (typeof m === 'string' && names.has(m)));
+  }
+  return false;
+}
+
+function filterCustomBotsForCountries(
+  customBots: Record<string, any> | undefined,
+  allowedCountries: ReadonlySet<string>,
+  overrideCoalitions: boolean,
+): Record<string, any> {
+  if (!customBots || typeof customBots !== 'object' || !overrideCoalitions || allowedCountries.size === 0) {
+    return customBots ?? {};
+  }
+  const next: Record<string, any> = { ...customBots };
+  for (const key of ['tanks', 'aircrafts', 'ships']) {
+    if (!Array.isArray(next[key])) continue;
+    const filtered = next[key].filter((entry: any) => {
+      const c = typeof entry?.country === 'string' ? stripCountry(entry.country) : '';
+      return c === '' || allowedCountries.has(c);
+    });
+    if (filtered.length > 0) next[key] = filtered;
+  }
+  return next;
 }
 
 /**
  * 模式定义：字段与本体 game-modes/mode-definition.ts 的 buildModeDefinition 同形
  *（模组不能 import @wto/server，只能按字段名照写；teamSizeOverride 用 TEAM_SIZE）。
  */
-function buildOfferedMode(gameModes: Record<string, any>, missions: readonly MissionHeaderLike[], event: InfantryEvent): OfferedModeLike {
-  const countries: readonly string[] = typeof gameModes.countries === 'function' ? gameModes.countries() : [];
+function buildOfferedMode(
+  gameModes: Record<string, any>,
+  missions: readonly MissionHeaderLike[],
+  humans: readonly HumanCandidate[],
+  event: InfantryEvent,
+): OfferedModeLike {
+  const allCountries: readonly string[] = typeof gameModes.countries === 'function' ? gameModes.countries() : [];
+  const humanCountries = new Set(humans.map((h) => `country_${h.country}`));
+  const countries = allCountries.filter((c) => humanCountries.has(c));
   const team = {
-    countries: [...countries],
+    countries: countries.length > 0 ? countries : [...allCountries],
     allowedCrafts: ALLOWED_CRAFTS.map((unitClass) => ({ class: unitClass })),
     requiredCrafts: [{ class: REQUIRED_CRAFT }],
     minTeamSize: 1,

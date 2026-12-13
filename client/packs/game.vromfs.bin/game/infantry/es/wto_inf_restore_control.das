@@ -81,11 +81,15 @@ def private wto_inf_rc_reset_episode()
   wto_inf_rc__deadSince = -1.0
   wto_inf_rc__attempts = 0
   wto_inf_rc__lastAttemptAt = -1.0
+  wto_inf_rc__lastWarnAt = -1.0
 
 [es(tag=server, REQUIRE=player)]
 def wto_inf_restore_control_es(info : ParallelUpdateFrameDelayed; eid : EntityId; is_local : bool)
   if !is_local
     return
+  // Clock rewind guard across matches / missionRestart (curTime resets to 0.0).
+  if wto_inf_rc__lostSince > info.curTime || wto_inf_rc__deadSince > info.curTime || wto_inf_rc__lastAttemptAt > info.curTime || wto_inf_rc__lastWarnAt > info.curTime
+    wto_inf_rc_reset_episode()
   var player = player_get_by_eid(eid)
   if player == null
     return
@@ -143,15 +147,12 @@ def wto_inf_restore_control_es(info : ParallelUpdateFrameDelayed; eid : EntityId
   // With the default MAX_ATTEMPTS = 1 this is strictly once: no retry until a
   // live controlled unit is seen again (wto_inf_rc_reset_episode).
   if wto_inf_rc__attempts >= WTO_INF_RC_MAX_ATTEMPTS
-    var mayRetry = false
-    if WTO_INF_RC_MAX_ATTEMPTS > 1
-      if wto_inf_rc__lastAttemptAt >= 0.0 && info.curTime - wto_inf_rc__lastAttemptAt >= WTO_INF_RC_RETRY_GAP
-        mayRetry = true
-    if !mayRetry
-      if wto_inf_rc__lastWarnAt < 0.0 || info.curTime - wto_inf_rc__lastWarnAt >= WTO_INF_RC_STUCK_WARN
-        wto_inf_rc__lastWarnAt = info.curTime
-        print("[WTO_INF] WARN still uncontrolled, attempt budget spent player={uint(eid)} owned={ownedEid} controlled=0 attempts={wto_inf_rc__attempts} t={info.curTime}\n")
-      return
+    if wto_inf_rc__lastWarnAt < 0.0 || info.curTime - wto_inf_rc__lastWarnAt >= WTO_INF_RC_STUCK_WARN
+      wto_inf_rc__lastWarnAt = info.curTime
+      print("[WTO_INF] WARN still uncontrolled, attempt budget spent player={uint(eid)} owned={ownedEid} controlled=0 attempts={wto_inf_rc__attempts} t={info.curTime}\n")
+    return
+  if wto_inf_rc__attempts > 0 && wto_inf_rc__lastAttemptAt >= 0.0 && info.curTime - wto_inf_rc__lastAttemptAt < WTO_INF_RC_RETRY_GAP
+    return
 
   if wto_inf_rc__lostSince < 0.0
     wto_inf_rc__lostSince = info.curTime

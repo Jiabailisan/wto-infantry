@@ -7,6 +7,7 @@
 // 由 stock char.vromfs.bin 2.61.0.67 自动推导生成。
 {
   "ops": [
+    {"op":"removeBlock","path":["country_usa","firearms"]},
     {"op":"addBlock","path":["country_usa"],"name":"firearms","block":{"params":[]}},
     {"op":"addBlock","path":["country_usa","firearms"],"name":"range","block":{"params":[]}},
     {"op":"addBlock","path":["country_usa","firearms"],"name":"range","block":{"params":[]}},
@@ -38,6 +39,7 @@
     {"op":"upsertBlock","path":["country_usa","firearms","range[5]","fn_scar"],"block":{"params":[{"name":"rank","value":{"type":"int","value":7}},{"name":"reqAir","value":{"type":"string","value":""}}]}},
     {"op":"upsertBlock","path":["country_usa","firearms","range[5]","m110a1_sdmr"],"block":{"params":[{"name":"rank","value":{"type":"int","value":7}},{"name":"reqAir","value":{"type":"string","value":""}}]}},
     {"op":"upsertBlock","path":["country_usa","firearms","range[5]","sig_xm5"],"block":{"params":[{"name":"rank","value":{"type":"int","value":8}},{"name":"reqAir","value":{"type":"string","value":""}}]}},
+    {"op":"removeBlock","path":["country_ussr","firearms"]},
     {"op":"addBlock","path":["country_ussr"],"name":"firearms","block":{"params":[]}},
     {"op":"addBlock","path":["country_ussr","firearms"],"name":"range","block":{"params":[]}},
     {"op":"addBlock","path":["country_ussr","firearms"],"name":"range","block":{"params":[]}},
