@@ -41,6 +41,7 @@ interface MissionsLike {
   readonly missions: Readonly<Record<string, MissionHeaderLike>>;
 }
 interface VehicleLike {
+  readonly isLightTank?: boolean;
   readonly name: string;
   readonly country: string;
   readonly unitClass: string;
@@ -152,6 +153,21 @@ function poolForSides(all: readonly HumanCandidate[], minMrank: number, maxMrank
     all.filter((unit) => unit.country === country), minMrank, maxMrank, difficulty,
   ));
 }
+
+// Optional host extension. Never replace the normal bot pools: older hosts ignore this field.
+function historicalPair(vehicles: readonly VehicleLike[], sides: readonly string[], min: number, max: number) {
+  const center = (min + max) / 2;
+  const pair = sides.map((country) => {
+    const candidates = vehicles.filter((v) => stripCountry(v.country) === country
+      && v.economicRankHistorical >= min && v.economicRankHistorical <= max);
+    candidates.sort((a, b) => Number(!!b.isLightTank) - Number(!!a.isLightTank)
+      || Math.abs(a.economicRankHistorical - center) - Math.abs(b.economicRankHistorical - center)
+      || a.name.localeCompare(b.name));
+    return candidates[0]?.name;
+  });
+  return pair[0] && pair[1] && pair[0] !== pair[1] ? pair : undefined;
+}
+
 interface OfferedModeLike {
   declaration: Record<string, unknown>;
   missions: readonly MissionHeaderLike[];
@@ -181,6 +197,7 @@ export default {
     }
     let missions: readonly MissionHeaderLike[] = [];
     let humans: readonly HumanCandidate[] = [];
+    let vehicles: readonly VehicleLike[] = [];
     /** 能力检测的失败原因；非 undefined 时 catalogues 阶段不注册任何活动。 */
     let unavailable: string | undefined;
     let undo: (() => void) | undefined;
@@ -197,6 +214,11 @@ export default {
           return mission ? [mission] : [];
         })
         .filter((mission) => missionBool(mission, 'useHumanBots') === true);
+      if (ENV?.WTO_INFANTRY_B1 !== '0') {
+        vehicles = datasets.vehicles.filter((v) => v.unitClass === 'exp_tank' && v.inTechTree
+          && !v.onlyShownWhenOwned && !v.premiumPack && !v.event && !v.researchType
+          && v.parts.length === 0 && /^[a-zA-Z0-9_-]{1,96}$/.test(v.name));
+      }
       humans = datasets.vehicles
         .filter((vehicle) => vehicle.inTechTree
           && !vehicle.onlyShownWhenOwned
@@ -296,6 +318,11 @@ export default {
         const maxBots = Math.max(1, maxPlayers - 1);
         // 联盟换掉后 customBots 也要按新双方重算：本体是用旧联盟国家建的池（这里重算步兵名单，两国都有）。
         const pool = poolForSides(humans, launch.minMrank, launch.maxMrank, event.difficulty, [countriesAllies, countriesAxis]);
+        const sides = [countriesAllies[0]!, countriesAxis[0]!];
+        const pair = event.id === 108 && maxPlayers === 48 && !launch.isPve
+          && (launch.playerTeam === 1 || launch.playerTeam === 2)
+          && sides.every((country) => pool.some((unit) => unit.country === country))
+          ? historicalPair(vehicles, sides, launch.minMrank, launch.maxMrank) : undefined;
         ctx.logger.info(`infantry event launch: mode=${launch.modeId}(${event.difficulty}) mission=${launch.missionName}`
           + ` teamA=${countriesAllies.join('+')} teamB=${countriesAxis.join('+')} playerTeam=${launch.playerTeam}`
           + ` maxPlayers=${maxPlayers} maxBots=${maxBots} humans=${pool.length}`);
@@ -311,6 +338,7 @@ export default {
           ...outcome,
           launch: {
             ...launch,
+            ...(pair ? { infantryB1Pair: pair } : {}),
             countryAllies: countriesAllies[0],
             countryAxis: countriesAxis[0],
             countriesAllies,

@@ -1,0 +1,25 @@
+--- a/tools/navgen/mission-bounds.mts
++++ b/tools/navgen/mission-bounds.mts
+@@ -260,7 +260,7 @@
+     pathByLowerName.set(base, k);
+   }
+
+-  const targetCats = new Set(['air_ground_Dom', 'air_ground_Conq', 'air_ground_Bttl']);
++  const targetCats = new Set(['infdom', 'infctr']);
+   const missionNames = new Set<string>();
+   for (const cat of skirmish.blocks) {
+     if (targetCats.has(cat.name)) {
+@@ -338,11 +338,11 @@
+             maxZ: Math.round(box.maxZ * 10) / 10,
+           });
+         }
+-      } else if (n.includes('capture_area') || n.includes('capture_zone') || n.includes('cap_zone')) {
++      } else if (n.includes('capture_area') || n.includes('capture_zone') || n.includes('cap_zone') || (mName.toLowerCase() === 'kivu_infdom' && /^[a-e]$/.test(n))) {
+         if (!n.includes('brief') && box.rad >= 5 && box.rad <= 250) {
+           acc.caps.push({ name: a.name, x: box.cx, y: box.cy, z: box.cz, radius: box.rad, mission: mName });
+         }
+-      } else if (n.includes('spawn') && !n.includes('brief')) {
++      } else if (n.includes('tank') && n.includes('spawn') && !n.includes('brief')) {
+         const tm = val(a, 'tm');
+         const yawDeg = Array.isArray(tm) && tm.length === 12 ? (Math.atan2(Number(tm[2]), Number(tm[0])) * 180) / Math.PI : 0;
+         if (n.includes('t1_') || n.includes('team1') || n.includes('_t1') || n.startsWith('teama_spawn_')) {

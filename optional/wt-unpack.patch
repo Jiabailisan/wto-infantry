@@ -1,0 +1,57 @@
+--- a/src/level.rs
++++ b/src/level.rs
+@@ -1161,6 +1161,16 @@
+                 continue;
+             }
+             let raw = unpack(codec, packed, None).with_context(|| format!("cell {i}"))?;
++            // Infantry levels: full matrices use 16.16 components; compact position-only pools stay i16.
++            let (mut narrow, mut wide) = (0u64, 0u64);
++            for &(pool, count) in cell.counters.iter().flatten() {
++                let p = &self.pools[pool];
++                let seeds = if p.zero_inst_seeds { 0 } else { 4 * self.per_inst_dwords as u64 };
++                narrow += (if p.pos_only { 8 } else { 24 } + seeds) * count as u64;
++                wide += (if p.pos_only { 8 } else { 48 } + seeds) * count as u64;
++            }
++            let full_precision = raw.len() as u64 != narrow;
++            ensure!(!full_precision || raw.len() as u64 == wide, "cell {i}: got {}, expected {narrow} or {wide}",raw.len());
+             let mut d = Reader::new(&raw);
+             let (cx, cz) = ((i % self.cells_w) as f32, (i / self.cells_w) as f32);
+             let add = [self.world0[0] + cx * cell_xz, f32::from(cell.ht_min), self.world0[1] + cz * cell_xz];
+@@ -1170,21 +1180,21 @@
+                 let p = &self.pools[pool];
+                 let seeds = if p.zero_inst_seeds { 0 } else { 4 * self.per_inst_dwords };
+                 for _ in 0..count {
+-                    let mut q = [0i16; 12];
++                    let mut q = [0f32; 12];
+                     let n = if p.pos_only { 4 } else { 12 };
+                     for v in &mut q[..n] {
+-                        *v = d.i16().with_context(|| format!("cell {i}: instance data ends early"))?;
++                        *v = if full_precision && !p.pos_only { d.i32()? as f32 / 65536.0 } else { f32::from(d.i16()?) };
+                     }
+                     d.skip(seeds)?;
+-                    let f = |v: i16| f32::from(v);
++                    let f = |v: f32| v;
+                     let tm = if p.pos_only {
+                         // With palette rotation the low bits pick one of the pool's preset rotations:
+                         // a turn about Y of id / count of a circle, as `rotyTM`
+                         // (x axis (cos, 0, sin), z axis (-sin, 0, cos))
+                         let (s, (sin, cos)) = if p.palette_rotation {
+-                            let id = q[3] as u16 & PALETTE_ID_MASK;
++                            let id = q[3] as i16 as u16 & PALETTE_ID_MASK;
+                             let count = p.palette_count.clamp(1, 1 << PALETTE_ID_BITS);
+-                            (f32::from(q[3] as u16 & !PALETTE_ID_MASK) / 256.0, (std::f32::consts::TAU * f32::from(id) / count as f32).sin_cos())
++                            (f32::from(q[3] as i16 as u16 & !PALETTE_ID_MASK) / 256.0, (std::f32::consts::TAU * f32::from(id) / count as f32).sin_cos())
+                         } else {
+                             (f(q[3]) / 256.0, (0.0, 1.0))
+                         };
+--- a/src/rendinst.rs
++++ b/src/rendinst.rs
+@@ -545,7 +545,7 @@
+     /// (vehicle folders aside) for resources of `classes`
+     pub fn build(game: &Path, classes: &[u32]) -> Result<Self> {
+         let mut packs = Vec::new();
+-        for root in ["content/base/res", "patch/content/base/res"] {
++        for root in ["content/base/res", "content/pkg_infantry/res", "patch/content/base/res", "patch/content/pkg_infantry/res"] {
+             let Ok(rd) = fs::read_dir(game.join(root)) else { continue };
+             let mut found: Vec<PathBuf> = rd.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "grp")).collect();
+             found.sort();

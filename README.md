@@ -1,6 +1,6 @@
 # 步兵扩展（科技树与步兵对战）/ Infantry Expansion (Tech Tree & Battles)
 
-版本 1.0.2 · 仓库：<https://github.com/Jiabailisan/wto-infantry> · 模组 ID：`jiabailisan.infantry` · 作者：Jiabailisan
+版本 1.1.0 · 仓库：<https://github.com/Jiabailisan/wto-infantry> · 模组 ID：`jiabailisan.infantry` · 作者：Jiabailisan
 
 把客户端自带的步兵单位（`unitClass = exp_human`）接进离线版（WT-Offline）的全链路：美/苏科技树的
 `firearms` 页、研发与购买、改装、乘员、试驾，以及带 AI 步兵的步兵对战。
@@ -18,7 +18,7 @@
 | 模组 ID | `jiabailisan.infantry`（与 `jiabailisan.*` 其他模组一致；0.1.0 时代就是这个 id） |
 | 作者 | Jiabailisan |
 | 仓库 | <https://github.com/Jiabailisan/wto-infantry> |
-| 模组版本 | `1.0.2` |
+| 模组版本 | `1.1.0` |
 | 游戏版本 | `2.61.0.*`（实测 2.61.0.67） |
 | `api_version` | `0.1-experimental`（模组清单 schema 要求固定此值） |
 | WT-Offline | **必须包含步兵上游补丁**：`ea34016..wto-infantry-native` 的两个提交（见下） |
@@ -69,6 +69,9 @@
 ---
 
 ## 2. 安装
+
+**历史混编为可选功能。** 普通安装沿用原有步兵模式；只有配套主机支持时才会替换双方各一个 AI。
+[可选混编与步兵地图导航说明](optional/README.md) 包含依赖、禁用开关、生成步骤及回退方法。
 
 **推荐**：从 [Releases](https://github.com/Jiabailisan/wto-infantry/releases) 下载 `wto-infantry.zip`，解压后把其中的
 `wto-infantry/` 文件夹放进启动器模组目录（得到 `mods/wto-infantry/mod.jsonc`）。
@@ -188,7 +191,7 @@ ls native/wto-net/src/navmesh_human_fix.c patches/native/navmesh_human_fix.jsonc
 
 | 文件 | 作用 |
 | --- | --- |
-| `mod.jsonc` | 清单（id `jiabailisan.infantry`、author Jiabailisan、version 1.0.2、`server.entry`） |
+| `mod.jsonc` | 清单（id `jiabailisan.infantry`、author Jiabailisan、version 1.1.0、`server.entry`） |
 | `LICENSE` | AGPL-3.0（仓库原样保留） |
 | `.gitignore` | `*.zip`（仓库原样保留） |
 | `char.vromfs.bin/config/shop.blk.patch.jsonc` | 美/苏各 6 列 firearms 页，49 个单位的 upsert |
@@ -255,6 +258,10 @@ ls native/wto-net/src/navmesh_human_fix.c patches/native/navmesh_human_fix.jsonc
 ---
 
 ## 9. 变更记录
+
+### 1.1.0
+- 历史 108 可选每队一名原生 AI 驾驶载具，街机 107 不变。保留原有机器人名单，不改匹配器。
+- 附带独立的 WT-Offline 主机桥接和离线导航生成器适配；不内置二进制或游戏地图数据。
 
 ### 1.0.2
 - 活动 107 改用原版步兵活动名「步兵战役 (街机模式)」/ Infantry Battles (Arcade Battles)；此前使用的「机动步兵」是登录背景图标题，不是模式名。

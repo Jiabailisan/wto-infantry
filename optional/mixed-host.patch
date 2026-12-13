@@ -1,0 +1,125 @@
+--- a/apps/server/src/battle/battle-mission-settings.ts
++++ b/apps/server/src/battle/battle-mission-settings.ts
+@@ -155,6 +155,14 @@
+   // block is written only when it is not empty and stock battles keep their exact settings.
+   const humans = (plan.customBots as { readonly humans?: CustomBotsPool['tanks'] }).humans ?? [];
+   if (humans.length > 0) bots.blocks.push(poolBlock('allowedHumans', 'human', humans));
++  // Optional mod metadata only. Leave every built-in pool and game mode unchanged.
++  const pair = (plan as { readonly infantryB1Pair?: unknown }).infantryB1Pair;
++  if (plan.modeId === 108 && plan.modeName === 'infantry_event_realistic' && !plan.isPve
++    && plan.maxPlayers === 48 && humans.length > 0 && Array.isArray(pair) && pair.length === 2
++    && pair[0] !== pair[1] && pair.every((s) => typeof s === 'string' && /^[a-zA-Z0-9_-]{1,96}$/.test(s))) {
++    setParam(bots, 'wtoB1A', text(pair[0]));
++    setParam(bots, 'wtoB1B', text(pair[1]));
++  }
+   addTankAmmoParams(bots, plan.customBots.tanks);
+   return bots;
+ }
+--- a/native/wto-net/src/local_mp_players.c
++++ b/native/wto-net/src/local_mp_players.c
+@@ -56,6 +56,61 @@
+     g_accept_pending = 1;
+ }
+
++/* B1-1: two validated mission models, one stable bot on each team. */
++static struct {
++    char model[2][97];
++    const uint8_t *owner[2];
++    int64_t identity[2];
++    unsigned slot[2], enabled;
++} b1;
++
++static void b1_start(void)
++{
++    const char *mission;
++    size_t n;
++    unsigned i;
++    memset(&b1, 0, sizeof(b1));
++    if (!g_lmp_datablock_get_str || !g_local_mp_mission_settings) return;
++    mission = g_lmp_datablock_get_str(g_local_mp_mission_settings + LMP_MIS_OFF_CUSTOM_BOTS, "wtoMission", "");
++    n = mission ? strlen(mission) : 0;
++    if (n < 8 || (strcmp(mission+n-7, "_infdom") && strcmp(mission+n-7, "_infctr"))) return;
++    for (i=0; i<2; ++i) {
++        const char *s = g_lmp_datablock_get_str(g_local_mp_mission_settings + LMP_MIS_OFF_CUSTOM_BOTS,
++            i ? "wtoB1B" : "wtoB1A", "");
++        if (!s || !*s || strlen(s)>96 || strspn(s,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-")!=strlen(s)) return;
++        memcpy(b1.model[i],s,strlen(s)+1);
++    }
++    if (!strcmp(b1.model[0],b1.model[1])) return;
++    b1.enabled=1;
++    log_line("B11 ready one per side");
++}
++
++const char *local_mp_b1_model(const uint8_t *unit, unsigned async)
++{
++    const uint8_t *owner;
++    uint8_t **table;
++    unsigned slot, side;
++    int64_t id;
++    if (!b1.enabled || async || !unit || !g_local_mp_player_table || !g_local_mp_player_count ||
++        *g_local_mp_player_count!=48 || !g_local_mp_mplayer || !*g_local_mp_mplayer) return NULL;
++    table=*g_local_mp_player_table;
++    owner=*(const uint8_t *const *)(unit + LMP_UNIT_OFF_MPLAYER);
++    if (!table || !owner || owner==*g_local_mp_mplayer) return NULL;
++    for (slot=1; slot<48; ++slot) if (table[slot]==owner) break;
++    if (slot==48 || local_mp_is_local_mplayer(owner)) return NULL;
++    id=*(const int64_t *)(owner + LMP_MP_OFF_USER_ID);
++    side=owner[LMP_MP_OFF_TEAM];
++    if (id>=-1 || side<1 || side>2) return NULL;
++    --side;
++    if (owner==b1.owner[1-side] || slot==b1.slot[1-side]) return NULL;
++    if (!b1.owner[side]) {
++        b1.owner[side]=owner; b1.identity[side]=id; b1.slot[side]=slot;
++        log_line("B11 selected team=%u slot=%u",side+1,slot);
++    }
++    if (owner!=b1.owner[side] || id!=b1.identity[side] || slot!=b1.slot[side]) return NULL;
++    return b1.model[side];
++}
++
+ static void bind_ai_mplayer_units(void)
+ {
+     uint8_t **table = g_local_mp_player_table ? *g_local_mp_player_table : NULL;
+@@ -127,6 +182,7 @@
+             *(int32_t *)(info + LMP_MATCH_INFO_OFF_TEAM) = desired_team;
+         if (*(int32_t *)(info + LMP_MATCH_INFO_OFF_SQUAD_ID) == 0)
+             *(int32_t *)(info + LMP_MATCH_INFO_OFF_SQUAD_ID) = 1;
++        b1_start();
+         local_mp_events_reset();
+         local_mp_zones_reset();
+         g_accept_pending = 0;
+--- a/native/wto-net/src/local_mp_loadout.c
++++ b/native/wto-net/src/local_mp_loadout.c
+@@ -213,6 +213,23 @@
+
+ static uint8_t __fastcall hook_unit_change_aircraft(void *unit, void *refl, uint8_t async)
+ {
++    if (unit && refl && !async && local_mp_is_host()) {
++        const char *model = local_mp_b1_model((const uint8_t *)unit, async);
++        if (model && fn_refl_ctor && fn_refl_dtor) {
++            /* Fresh game-owned fields: never reuse infantry customizations. */
++            __declspec(align(16)) uint8_t request[LMP_REFL_SIZE];
++            memset(request,0,sizeof(request));
++            fn_refl_ctor(request);
++            *(char **)(request+LMP_REFL_OFF_UNIT_NAME)=local_mp_strdup(model);
++            if (*(char **)(request+LMP_REFL_OFF_UNIT_NAME)) {
++                uint8_t result=orig_unit_change_aircraft(unit,request,0);
++                fn_refl_dtor(request);
++                log_line("B11 request model=%s result=%u",model,(unsigned)result);
++                return result;
++            }
++            fn_refl_dtor(request);
++        }
++    }
+     if (local_mp_is_host() && unit != NULL && refl != NULL && async == 0)
+         apply_bot_tank_ammo((const uint8_t *)unit, (uint8_t *)refl);
+     return orig_unit_change_aircraft(unit, refl, async);
+--- a/native/wto-net/src/local_mp_internal.h
++++ b/native/wto-net/src/local_mp_internal.h
+@@ -49,6 +49,7 @@
+ extern LmpDataBlockGetStrFn g_lmp_datablock_get_str;
+
+ int local_mp_is_host(void);
++const char *local_mp_b1_model(const uint8_t *unit, unsigned async);
+ int local_mp_is_local_mplayer(const uint8_t *mp);
+ uint8_t *local_mp_econ_state(void);
+ uint8_t *local_mp_find_mplayer(int64_t user_id, uint8_t pid);
